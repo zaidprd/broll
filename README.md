@@ -85,6 +85,25 @@ Backend membutuhkan dependency runtime `express`, `cors`, dan `multer`. Ketigany
 
 ---
 
+## Mode mudah: pilih preset lalu ganti isi
+
+Saat aplikasi dibuka, sidebar kiri menampilkan preset siap pakai. Ini adalah workflow utama untuk pemula:
+
+1. Pilih preset.
+2. Ubah field teks yang muncul di panel kanan.
+3. Klik **Render MP4** untuk cutaway penuh, atau pilih **Overlay transparan MOV** untuk ditaruh di atas talking head di CapCut.
+
+Preset **Text 01 — Headline Bersih**, **Text 02 — Marker Highlight**, dan **Text 03 — Script Italic** dibuat khusus untuk typography tanpa workflow, chart, node, atau Props JSON.
+
+- Gunakan **Text 01** untuk judul besar biasa.
+- Gunakan **Text 02** untuk menyorot satu kata dengan stabilo.
+- Gunakan **Text 03** untuk satu kata italic/calligraphy sebagai aksen editorial.
+- Tekan `Enter` pada field teks untuk menentukan baris sendiri agar phrase seperti `RAM 2GB` tidak terbelah.
+
+Tombol **⚙ Advanced** hanya dipakai bila membutuhkan footage, browser mockup, diagram, atau component visual lain.
+
+---
+
 ## Workflow utama: Script menjadi video
 
 1. Buka `http://localhost:5173`.

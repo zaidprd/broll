@@ -181,25 +181,22 @@ writeFileSync(jobPath, JSON.stringify({ job }, null, 2));
 console.log(`📝 Render job: ${jobPath.replace(ROOT, ".")}`);
 
 // ─── Render ───
-const isWin = process.platform === "win32";
-const remotionBin = isWin
-  ? "node_modules\\.bin\\remotion.cmd"
-  : "node_modules/.bin/remotion";
+const remotionCli = join(ROOT, "node_modules", "@remotion", "cli", "remotion-cli.js");
 
 mkdirSync(join(ROOT, "out"), { recursive: true });
-// Keep the props path relative on Windows. `shell: true` is required for the
-// `.cmd` shim, and an absolute workspace path containing spaces gets split.
+// Keep the job path relative and invoke the JS entrypoint directly. This avoids
+// Windows cmd.exe quoting issues and does not require `shell: true`.
 const renderJobPath = join("out", "jobs", `${jobId}.json`);
-const renderArgs = ["render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", "1"];
+const renderArgs = ["render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", "1", "--timeout", "120000", "--chrome-mode", "chrome-for-testing"];
 if (alphaOutput) {
   renderArgs.push("--image-format=png", "--pixel-format=yuva444p10le", "--codec=prores", "--prores-profile=4444");
 }
 
 console.log(`🎬 Rendering: ${outputArg}\n`);
-const proc = spawn(remotionBin, renderArgs, {
+const proc = spawn(process.execPath, [remotionCli, ...renderArgs], {
   cwd: ROOT,
   stdio: "inherit",
-  shell: isWin,
+  shell: false,
 });
 
 proc.on("close", (code) => {

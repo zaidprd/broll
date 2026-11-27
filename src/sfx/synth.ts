@@ -5,6 +5,8 @@
 // Works in both Node (Remotion render) and browser.
 // ============================================================
 
+import { staticFile } from "remotion";
+
 export type SfxType = "whoosh" | "impact" | "tick" | "riser" | "pad" | "click";
 
 // ─── Sample WAV encoder ───
@@ -212,17 +214,28 @@ cache.set("riser", makeDataUri(genRiser(SAMPLE_RATE)));
 cache.set("pad", makeDataUri(genPad(SAMPLE_RATE)));
 cache.set("click", makeDataUri(genClick(SAMPLE_RATE)));
 
+// SFX sungguhan dari pack "Sound Effects By Motionix" (public/sfx/*.wav).
+// "pad" tidak ada padanannya di pack, jadi tetap memakai hasil sintesis.
+const SAMPLE_FILES: Partial<Record<SfxType, string>> = {
+  whoosh: "sfx/whoosh.wav",
+  impact: "sfx/impact.wav",
+  tick: "sfx/tick.wav",
+  riser: "sfx/riser.wav",
+  click: "sfx/click.wav",
+};
+
 export function getSfxUrl(type: SfxType): string {
-  return cache.get(type)!;
+  const file = SAMPLE_FILES[type];
+  return file ? staticFile(file) : cache.get(type)!;
 }
 
 export function getAllSfx(): Record<SfxType, string> {
   return {
-    whoosh: cache.get("whoosh")!,
-    impact: cache.get("impact")!,
-    tick: cache.get("tick")!,
-    riser: cache.get("riser")!,
-    pad: cache.get("pad")!,
-    click: cache.get("click")!,
+    whoosh: getSfxUrl("whoosh"),
+    impact: getSfxUrl("impact"),
+    tick: getSfxUrl("tick"),
+    riser: getSfxUrl("riser"),
+    pad: getSfxUrl("pad"),
+    click: getSfxUrl("click"),
   };
 }

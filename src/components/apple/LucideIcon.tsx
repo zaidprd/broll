@@ -25,7 +25,7 @@ export const LucideIcon: React.FC<{
   size?: number;
   color?: string;
   opacity?: number;
-}> = ({name, size = 28, color = "#10B981", opacity = 1}) => {
+}> = ({name, size = 28, color = "#2997ff", opacity = 1}) => {
   const source = staticFile(`icons/lucide/${name}.svg`);
   return <span style={{
     display: "inline-block",

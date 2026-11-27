@@ -15,7 +15,11 @@ const typographyPropsSchema = z.object({
   fontSize: z.number().positive().max(600), letterSpacing: z.number().min(-1).max(1).optional(),
   maxWidth: z.number().positive().max(4000).optional(), textAlign: z.enum(["left", "center", "right"]).optional(),
   color: z.string().min(1).optional(),
+  eyebrow: z.string().optional(),
   highlight: z.object({ word: z.string().min(1), color: z.string().min(1).optional() }).optional(),
+  accent: z.object({ word: z.string().min(1), font: z.enum(["script", "classic"]).optional(), color: z.string().min(1).optional() }).optional(),
+  flourish: z.boolean().optional(),
+  sweep: z.boolean().optional(),
   rotation: z.number().min(-20).max(20).optional(), opacity: z.number().min(0).max(1).optional(),
   sfx, sfxFile: z.string().min(1).optional(), sfxOffset: z.number().min(-3).max(3).optional(),
 });
@@ -91,7 +95,17 @@ const mediaProps = z.object({
   radius: z.number().min(0).max(200).optional(),
 });
 
+const mixedWord = z.object({ t: z.string(), f: z.enum(["sans", "script", "serif"]).optional(), w: z.number().optional(), s: z.number().positive(), c: z.string().optional(), o: z.number().min(0).max(1).optional(), k: z.boolean().optional(), kc: z.string().optional(), x: z.string().optional() });
+const mixedProps = z.object({
+  lines: z.array(z.object({ words: z.array(mixedWord).min(1), gap: z.number().optional(), indent: z.number().optional(), mt: z.number().optional() })).min(1),
+  align: z.enum(["left", "center"]).optional(),
+  padding: z.number().optional(),
+  offsetY: z.number().optional(),
+  sfx: z.union([z.boolean(), z.array(z.object({ t: z.number().min(0), n: z.string(), v: z.number().min(0).max(1).optional() }))]).optional(),
+});
+
 const schemas = {
+  "typography.mixed": mixedProps,
   "typography.headline": typographyPropsSchema,
   "typography.body": typographyPropsSchema,
   "typography.label": typographyPropsSchema,
@@ -140,7 +154,7 @@ export function validateComponentProps(kind: string, props: unknown): string[] {
 }
 
 export const COMPONENT_FAMILIES = {
-  typography: ["typography.headline", "typography.body", "typography.label"],
+  typography: ["typography.mixed", "typography.headline", "typography.body", "typography.label"],
   ui: ["ui.browser", "ui.notification", "ui.appGrid", "ui.checklist", "ui.progress", "ui.terminal", "ui.cursor", "ui.offerDashboard", "ui.paymentCollision", "ui.pricingDashboard", "ui.paymentWarning", "ui.gpuHero"], apple: ["apple.motion", "apple.iconFootage"], infographic: ["infographic.preset"],
   workflow: ["workflow.flow"], charts: ["chart.metric", "chart.comparison", "chart.bar", "chart.counter", "chart.exchangeRate"],
   callouts: ["callout.pointer"], effects: ["effect.spotlight"], devices: ["device.frame"], icons: ["icon"], media: ["media.image", "media.video"], audio: ["audio.clip"],

@@ -17,6 +17,7 @@ import { DeviceFrame } from "../components/devices/DeviceFrame";
 import { Icon } from "../components/icons/Icon";
 import { AudioClip } from "../components/shared/AudioClip";
 import { EditorialImage, EditorialVideo } from "../components/media/EditorialMedia";
+import { MixedType } from "../components/typography/MixedType";
 import { GpuHero } from "../components/ui/GpuHero";
 import { AppleMotion } from "../components/apple/AppleMotion";
 import { LucideIconFootage } from "../components/apple/LucideIconFootage";
@@ -33,7 +34,14 @@ function renderClip(clip: CompiledClip, job: MotionRenderJob): React.ReactNode {
     case "typography.body":
     case "typography.label": {
       const props = propsOf<Parameters<typeof TypographyClip>[0]["props"]>(clip);
-      return <TypographyClip props={{ ...props, color: props.color ? resolveToken(props.color, job.project) : undefined }} enter={clip.enter} durationInFrames={clip.durationFrames} audioEnabled={job.audio.sfxEnabled} sfxVolume={job.audio.sfxVolume} />;
+      const resolvedHighlight = props.highlight?.color ? { ...props.highlight, color: resolveToken(props.highlight.color, job.project) } : props.highlight;
+      const resolvedAccent = props.accent?.color ? { ...props.accent, color: resolveToken(props.accent.color, job.project) } : props.accent;
+      return <TypographyClip props={{ ...props, color: props.color ? resolveToken(props.color, job.project) : undefined, highlight: resolvedHighlight, accent: resolvedAccent }} enter={clip.enter} durationInFrames={clip.durationFrames} audioEnabled={job.audio.sfxEnabled} sfxVolume={job.audio.sfxVolume} />;
+    }
+    case "typography.mixed": {
+      const props = propsOf<Parameters<typeof MixedType>[0]["props"]>(clip);
+      const lines = props.lines.map((line) => ({ ...line, words: line.words.map((w) => ({ ...w, c: w.c ? resolveToken(w.c, job.project) : w.c })) }));
+      return <MixedType props={{ ...props, lines }} durationInFrames={clip.durationFrames} audioEnabled={job.audio.sfxEnabled} sfxVolume={job.audio.sfxVolume} />;
     }
     case "ui.browser": return <BrowserWindow {...propsOf<Parameters<typeof BrowserWindow>[0]>(clip)} enter={clip.enter} />;
     case "ui.notification": return <NotificationCard {...propsOf<Parameters<typeof NotificationCard>[0]>(clip)} enter={clip.enter} />;
@@ -48,8 +56,8 @@ function renderClip(clip: CompiledClip, job: MotionRenderJob): React.ReactNode {
     case "infographic.preset": return <InfographicPreset {...propsOf<Parameters<typeof InfographicPreset>[0]>(clip)} />;
     case "ui.paymentWarning": return <PaymentWarning {...propsOf<Parameters<typeof PaymentWarning>[0]>(clip)} />;
         case "ui.gpuHero": return <GpuHero {...propsOf<Parameters<typeof GpuHero>[0]>(clip)} />;
-            case "apple.motion": return <AppleMotion {...propsOf<Parameters<typeof AppleMotion>[0]>(clip)} />;
-                case "apple.iconFootage": return <LucideIconFootage {...propsOf<Parameters<typeof LucideIconFootage>[0]>(clip)} />;
+            case "apple.motion": { const p = propsOf<Parameters<typeof AppleMotion>[0]>(clip); return <AppleMotion {...p} audioEnabled={job.audio.sfxEnabled && p.audioEnabled !== false} sfxVolume={job.audio.sfxVolume / 0.7} />; }
+                case "apple.iconFootage": { const p = propsOf<Parameters<typeof LucideIconFootage>[0]>(clip); return <LucideIconFootage {...p} audioEnabled={job.audio.sfxEnabled && p.audioEnabled !== false} />; }
     case "chart.exchangeRate": return <ExchangeRateChart {...propsOf<Parameters<typeof ExchangeRateChart>[0]>(clip)} />;
     case "workflow.flow": return <WorkflowFlow {...propsOf<Parameters<typeof WorkflowFlow>[0]>(clip)} enter={clip.enter} />;
     case "chart.metric": return <BigNumber {...propsOf<Parameters<typeof BigNumber>[0]>(clip)} enter={clip.enter} />;

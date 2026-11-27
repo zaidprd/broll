@@ -21,7 +21,7 @@ const { fontFamily: plusJakartaItalic } = loadPlusJakarta("italic", {
 });
 
 const { fontFamily: inter } = loadInter("normal", {
-  weights: ["400", "700", "900"],
+  weights: ["300", "400", "500", "600", "700", "900"],
   subsets: ["latin"],
 });
 
@@ -40,6 +40,11 @@ const { fontFamily: greatVibes } = loadGreatVibes("normal", {
   subsets: ["latin"],
 });
 
+const { fontFamily: playfairUpright } = loadPlayfair("normal", {
+  weights: ["400", "500", "700"],
+  subsets: ["latin"],
+});
+
 const { fontFamily: playfairItalic } = loadPlayfair("italic", {
   weights: ["400", "700", "900"],
   subsets: ["latin"],
@@ -53,6 +58,7 @@ export const fonts = {
   mono: jetBrainsMono,
   script: greatVibes,
   playfair: playfairItalic,
+  serif: playfairUpright,
 } as const;
 
 export type FontKey = keyof typeof fonts;

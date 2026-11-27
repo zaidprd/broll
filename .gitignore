@@ -19,3 +19,7 @@ src/_config.generated.ts
 # Custom SFX (user uploads)
 public/sfx-custom/*
 !public/sfx-custom/README.md
+
+# Analisis/ekstraksi lokal dan pack audio mentah (jangan dipublikasikan)
+.analysis_frames/
+Sound Effects By Motionix_/

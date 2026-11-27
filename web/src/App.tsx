@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./styles.css";
 import "./background-controls.css";
 import "./simple-ui.css";
 import "./brand-ui.css";
-import AppleMotionPreview from "./AppleMotionPreview";
+import "./apple-theme.css";
+import LivePreview from "./LivePreview";
+import RenderPanel, { type RenderJobView } from "./RenderPanel";
+import ImportJson from "./ImportJson";
 
 type Clip = { id: string; kind: string; at: number; durationFrames: number; enter?: { preset: string; durationFrames: number }; props: Record<string, any> };
 type Layer = { id: string; zIndex: number; clips: Clip[] };
@@ -30,18 +33,18 @@ const componentOptions = [
   ["workflow.flow", "Workflow Flow"], ["callout.pointer", "Callout"], ["effect.spotlight", "Spotlight"], ["device.frame", "Device Frame"], ["media.image", "Image"], ["media.video", "Video"], ["icon", "Icon"],
 ] as const;
 
-const emptyProject = (): Project => ({ schemaVersion: "1.0", id: "new-project", title: "New Motion Project", format: { width: 1280, height: 720, fps: FPS, background: "#1E293B" }, tokens: { colors: { ink: "#1E293B", paper: "#FFFFFF", lime: "#10B981", blue: "#2563EB", light: "#F8FAFC" }, fonts: { display: "display", sans: "sans", mono: "mono" }, spacing: { page: 80, gap: 24 } }, assets: {}, scenes: [] });
+const emptyProject = (): Project => ({ schemaVersion: "1.0", id: "new-project", title: "New Motion Project", format: { width: 1280, height: 720, fps: FPS, background: "#000000" }, tokens: { colors: { ink: "#000000", paper: "#FFFFFF", lime: "#10B981", blue: "#2563EB", light: "#F8FAFC" }, fonts: { display: "display", sans: "sans", mono: "mono" }, spacing: { page: 80, gap: 24 } }, assets: {}, scenes: [] });
 
-const textBrollProject = (): Project => ({ schemaVersion: "1.0", id: "text-remotion", title: "Text Remotion", format: { width: 1280, height: 720, fps: FPS, background: "#1E293B" }, tokens: { colors: { ink: "#1E293B", paper: "#FFFFFF", lime: "#10B981", blue: "#2563EB", light: "#F8FAFC" }, fonts: { display: "display", sans: "sans", mono: "mono", classic: "classic" }, spacing: { page: 80, gap: 24 } }, assets: {}, scenes: [{ id: "text-scene", durationFrames: 105, layers: [{ id: "text-visuals", zIndex: 10, clips: [{ id: "text-label", kind: "typography.label", at: 0, durationFrames: 90, enter: { preset: "fade", durationFrames: 8 }, props: { text: "TEXT REMOTION", layout: { position: [84, 82] }, font: "mono", fontSize: 19, letterSpacing: 0.08, opacity: 0.72 } }, { id: "text-headline", kind: "typography.headline", at: 8, durationFrames: 92, enter: { preset: "slideUp", durationFrames: 18 }, props: { text: "TULIS PESAN\nKAMU DI SINI.", layout: { position: [80, 170] }, font: "display", fontSize: 82, fontWeight: 800, letterSpacing: -0.06, maxWidth: 900 } }] }] }] });
+const textBrollProject = (): Project => ({ schemaVersion: "1.0", id: "text-remotion", title: "Text Remotion", format: { width: 1280, height: 720, fps: FPS, background: "#000000" }, tokens: { colors: { ink: "#000000", paper: "#FFFFFF", lime: "#10B981", blue: "#2563EB", light: "#F8FAFC" }, fonts: { display: "display", sans: "sans", mono: "mono", classic: "classic" }, spacing: { page: 80, gap: 24 } }, assets: {}, scenes: [{ id: "text-scene", durationFrames: 105, layers: [{ id: "text-visuals", zIndex: 10, clips: [{ id: "text-label", kind: "typography.label", at: 0, durationFrames: 90, enter: { preset: "fade", durationFrames: 8 }, props: { text: "TEXT REMOTION", layout: { position: [84, 82] }, font: "mono", fontSize: 19, letterSpacing: 0.08, opacity: 0.72 } }, { id: "text-headline", kind: "typography.headline", at: 8, durationFrames: 92, enter: { preset: "slideUp", durationFrames: 18 }, props: { text: "TULIS PESAN\nKAMU DI SINI.", layout: { position: [80, 170] }, font: "display", fontSize: 82, fontWeight: 800, letterSpacing: -0.06, maxWidth: 900 } }] }] }] });
 
-const calligraphyOverlayProject = (): Project => ({ schemaVersion: "1.0", id: "calligraphy-overlay-local", title: "Calligraphy Overlay — CapCut", format: { width: 1920, height: 864, fps: FPS, background: "#1E293B" }, tokens: { colors: { ink: "#1E293B", paper: "#FFFFFF", accent: "#2563EB", lime: "#10B981", light: "#F8FAFC" }, fonts: { display: "display", sans: "sans", script: "script" }, spacing: { page: 120, gap: 18 } }, assets: {}, scenes: [{ id: "calligraphy-main", durationFrames: 120, layers: [{ id: "calligraphy-type", zIndex: 10, clips: [{ id: "small-context", kind: "typography.label", at: 0, durationFrames: 108, enter: { preset: "reveal", durationFrames: 12 }, props: { text: "PEMBAYARAN", layout: { position: [670, 255] }, font: "sans", fontSize: 29, fontWeight: 700, letterSpacing: 0.22, color: "@colors.paper", maxWidth: 520, sfx: "silent" } }, { id: "calligraphy-word", kind: "typography.headline", at: 7, durationFrames: 106, enter: { preset: "reveal", durationFrames: 20 }, props: { text: "ditolak", layout: { position: [630, 270] }, font: "script", fontSize: 205, fontWeight: 400, letterSpacing: -0.045, color: "@colors.paper", rotation: -4, maxWidth: 760, sfx: "whoosh" } }, { id: "method-detail", kind: "typography.label", at: 22, durationFrames: 90, enter: { preset: "slideLeft", durationFrames: 14 }, props: { text: "LEWAT GOPAY", layout: { position: [1090, 505] }, font: "sans", fontSize: 25, fontWeight: 700, letterSpacing: 0.19, color: "@colors.paper", maxWidth: 430, sfx: "click" } }] }] }] });
+const calligraphyOverlayProject = (): Project => ({ schemaVersion: "1.0", id: "calligraphy-overlay-local", title: "Calligraphy Overlay — CapCut", format: { width: 1920, height: 864, fps: FPS, background: "#000000" }, tokens: { colors: { ink: "#000000", paper: "#FFFFFF", accent: "#2563EB", lime: "#10B981", light: "#F8FAFC" }, fonts: { display: "display", sans: "sans", script: "script" }, spacing: { page: 120, gap: 18 } }, assets: {}, scenes: [{ id: "calligraphy-main", durationFrames: 120, layers: [{ id: "calligraphy-type", zIndex: 10, clips: [{ id: "small-context", kind: "typography.label", at: 0, durationFrames: 108, enter: { preset: "reveal", durationFrames: 12 }, props: { text: "PEMBAYARAN", layout: { position: [670, 255] }, font: "sans", fontSize: 29, fontWeight: 700, letterSpacing: 0.22, color: "@colors.paper", maxWidth: 520, sfx: "silent" } }, { id: "calligraphy-word", kind: "typography.headline", at: 7, durationFrames: 106, enter: { preset: "reveal", durationFrames: 20 }, props: { text: "ditolak", layout: { position: [630, 270] }, font: "script", fontSize: 205, fontWeight: 400, letterSpacing: -0.045, color: "@colors.paper", rotation: -4, maxWidth: 760, sfx: "whoosh" } }, { id: "method-detail", kind: "typography.label", at: 22, durationFrames: 90, enter: { preset: "slideLeft", durationFrames: 14 }, props: { text: "LEWAT GOPAY", layout: { position: [1090, 505] }, font: "sans", fontSize: 25, fontWeight: 700, letterSpacing: 0.19, color: "@colors.paper", maxWidth: 430, sfx: "click" } }] }] }] });
 
 function safeId(value: string, fallback: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || fallback; }
 function clipDefaults(kind: string, number: number): Clip {
   const id = `${kind.replace(".", "-")}-${number}`;
   const base = { id, kind, at: 0, durationFrames: 90, enter: { preset: "slideUp", durationFrames: 15 } };
-  if (kind === "apple.iconFootage") return { ...base, durationFrames: 150, props: { icon: "microchip", motion: "orbit", title: "GPU SIAP BEKERJA.", subtitle: "Ikon animasi siap digunakan sebagai footage.", primary: "#10B981", background: "#050506", iconSize: 150, audioEnabled: true } };
-    if (kind === "apple.motion") return { ...base, durationFrames: 120, props: { variant: "dark-stage", title: "Dirancang untuk langkah berikutnya.", subtitle: "Ide kuat yang disampaikan dengan jelas.", primary: "#10B981", background: "#050506", value: "Lanjutkan", secondaryValue: "+18,4%", labels: ["Ringkasan", "Detail", "Wawasan"], items: [{ label: "Temukan", value: "42%", detail: "Aktif" }, { label: "Rancang", value: "67%" }, { label: "Bangun", value: "91%" }], audioEnabled: true } };
+  if (kind === "apple.iconFootage") return { ...base, durationFrames: 150, props: { icon: "microchip", motion: "orbit", title: "GPU SIAP BEKERJA.", subtitle: "Ikon animasi siap digunakan sebagai footage.", primary: "#2997ff", background: "#050506", iconSize: 150, audioEnabled: true } };
+    if (kind === "apple.motion") return { ...base, durationFrames: 120, props: { variant: "dark-stage", title: "Dirancang untuk langkah berikutnya.", subtitle: "Ide kuat yang disampaikan dengan jelas.", primary: "#2997ff", background: "#050506", value: "Lanjutkan", secondaryValue: "+18,4%", labels: ["Ringkasan", "Detail", "Wawasan"], items: [{ label: "Temukan", value: "42%", detail: "Aktif" }, { label: "Rancang", value: "67%" }, { label: "Bangun", value: "91%" }], audioEnabled: true } };
   if (kind.startsWith("typography.")) return { ...base, props: { text: "NEW MESSAGE", layout: { position: [90, 120] }, font: "display", fontSize: 56, fontWeight: 800, letterSpacing: -0.05 } };
   if (kind === "chart.metric") return { ...base, props: { position: [100, 180], value: "98%", label: "RESULT" } };
   if (kind === "chart.comparison") return { ...base, props: { position: [120, 230], width: 1000, left: { label: "BEFORE", value: "MANUAL" }, right: { label: "AFTER", value: "AUTOMATED" } } };
@@ -55,17 +58,17 @@ function clipDefaults(kind: string, number: number): Clip {
   if (kind === "ui.terminal") return { ...base, props: { layout: { position: [160, 160], width: 700, height: 260 }, lines: ["> initialize workflow", "✓ ready"] } };
   if (kind === "ui.cursor") return { ...base, props: { position: [700, 350], click: true } };
   if (kind === "ui.offerDashboard") return { ...base, durationFrames: 120, props: { greeting: "Ready to dive in?", offerTitle: "FREE OFFER", offerBody: "Claim your complimentary access before it expires.", buttonLabel: "Claim now", accent: "#10B981", cardPosition: [555, 655], audioEnabled: true } };
-  if (kind === "ui.paymentCollision") return { ...base, durationFrames: 135, props: { gopayAsset: "uploads/gopay.jfif", bcaAsset: "uploads/bca.jfif", background: "#1E293B", audioEnabled: true } };
+  if (kind === "ui.paymentCollision") return { ...base, durationFrames: 135, props: { gopayAsset: "uploads/gopay.jfif", bcaAsset: "uploads/bca.jfif", background: "#000000", audioEnabled: true } };
   if (kind === "ui.pricingDashboard") return { ...base, durationFrames: 135, props: { goPrice: "Rp75.000", plusPrice: "Rp349.000", businessPrice: "$25", audioEnabled: true } };
-  if (kind === "infographic.preset") return { ...base, durationFrames: 135, props: { variant: "circular", title: "RINGKASAN DATA", centerLabel: "TOTAL", background: "#1E293B", items: [{ label: "Akses", value: 72, detail: "lebih cepat" }, { label: "Biaya", value: 48, detail: "lebih hemat" }, { label: "Hasil", value: 86, detail: "lebih optimal" }] } };
+  if (kind === "infographic.preset") return { ...base, durationFrames: 135, props: { variant: "circular", title: "RINGKASAN DATA", centerLabel: "TOTAL", background: "#000000", items: [{ label: "Akses", value: 72, detail: "lebih cepat" }, { label: "Biaya", value: 48, detail: "lebih hemat" }, { label: "Hasil", value: 86, detail: "lebih optimal" }] } };
   if (kind === "ui.paymentWarning") return { ...base, durationFrames: 120, props: { eyebrow: "PEMBAYARAN", italicWord: "ditolak", message: "Metode pembayaran belum dapat diproses", audioEnabled: true } };
   if (kind === "chart.exchangeRate") return { ...base, durationFrames: 180, props: { rate: 17752, currency: "USD / IDR", period: "TREN JANGKA PANJANG", audioEnabled: true } };
-  if (kind === "workflow.flow") return { ...base, props: { position: [110, 250], width: 1050, nodes: [{ id: "input", label: "Input" }, { id: "process", label: "Process" }, { id: "output", label: "Output", tone: "#10B981" }] } };
+  if (kind === "workflow.flow") return { ...base, props: { position: [110, 250], width: 1050, nodes: [{ id: "input", label: "Input" }, { id: "process", label: "Process" }, { id: "output", label: "Output", tone: "#2997ff" }] } };
   if (kind === "callout.pointer") return { ...base, props: { position: [760, 300], text: "Explain this action", side: "left" } };
   if (kind === "effect.spotlight") return { ...base, props: { rect: [150, 220, 700, 180], dimOpacity: 0.6 } };
   if (kind === "device.frame") return { ...base, props: { position: [820, 70], width: 310, height: 560, title: "Mobile App", frame: "phone" } };
   if (kind === "media.image" || kind === "media.video") return { ...base, props: { asset: "", layout: { position: [120, 100], width: 680, height: 440 }, fit: "cover", overlay: 0.2, radius: 8 } };
-  return { ...base, props: { position: [120, 120], name: "sparkles", size: 80, color: "#10B981" } };
+  return { ...base, props: { position: [120, 120], name: "sparkles", size: 80, color: "#2997ff" } };
 }
 
 export default function App() {
@@ -73,9 +76,11 @@ export default function App() {
   const [project, setProject] = useState<Project>(emptyProject());
   const [sceneIndex, setSceneIndex] = useState(0);
   const [clipId, setClipId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"builder" | "planner">("builder");
+  const [tab, setTab] = useState<"builder" | "planner" | "import">("builder");
   const [script, setScript] = useState("Give me 28 minutes and I will show you how to make ChatGPT work like your assistant. Most people only use 2% of what it can do. Go to Settings and enable Custom Instructions. Then create a workflow that remembers your context. The result is a system that saves time.");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [renderJob, setRenderJob] = useState<RenderJobView | null>(null);
+  const chromaBackup = useRef<Record<string, string | undefined>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -103,21 +108,32 @@ export default function App() {
   const hasFullDashboard = project.scenes.some((scene) => scene.layers.some((layer) => layer.clips.some((clip) => clip.kind === "ui.offerDashboard" || clip.kind === "ui.pricingDashboard")));
   const backgroundMode = project.format.background.toUpperCase() === "#00FF00" ? "chroma" : "brand";
 
-  function loadProject(next: Project) { const cloned = structuredClone(next); if (!advancedVisuals && cloned.format.background.toUpperCase() === "#00FF00") { cloned.format.background = "#1E293B"; cloned.scenes.forEach((scene) => { scene.background = "#1E293B"; scene.layers.forEach((layer) => layer.clips.forEach((clip) => { if (clip.kind === "ui.paymentCollision" || clip.kind === "infographic.preset") clip.props.background = "#1E293B"; })); }); } const firstClip = cloned.scenes[0]?.layers.flatMap((layer) => layer.clips)[0]; setProject(cloned); setSceneIndex(0); setClipId(firstClip?.id ?? null); setVideoUrl(null); setStatus(null); }
+  useEffect(() => {
+    setHighlightWord(String(selectedClip?.props?.highlight?.word || ""));
+    setAccentWord(String(selectedClip?.props?.accent?.word || ""));
+    if (selectedClip?.props?.accent?.font === "classic") setAccentFont("Instrument Serif italic");
+    else if (selectedClip?.props?.accent?.font === "script") setAccentFont("Great Vibes");
+  }, [selectedClip?.id]);
+
+  function loadProject(next: Project) { const cloned = structuredClone(next); if (!advancedVisuals && cloned.format.background.toUpperCase() === "#00FF00") { cloned.format.background = "#000000"; cloned.scenes.forEach((scene) => { scene.background = "#000000"; scene.layers.forEach((layer) => layer.clips.forEach((clip) => { if (clip.kind === "ui.paymentCollision" || clip.kind === "infographic.preset") clip.props.background = "#000000"; })); }); } const firstClip = cloned.scenes[0]?.layers.flatMap((layer) => layer.clips)[0]; setProject(cloned); setSceneIndex(0); setClipId(firstClip?.id ?? null); setVideoUrl(null); setStatus(null); }
   function updateProject(updater: (current: Project) => Project) { setProject((current) => updater(structuredClone(current))); }
   function setBackgroundMode(mode: "brand" | "chroma") {
-    const background = mode === "chroma" ? "#00FF00" : "#1E293B";
+    const background = mode === "chroma" ? "#00FF00" : "#000000";
     updateProject((current) => {
       current.format.background = background;
       current.scenes.forEach((scene) => {
         scene.background = background;
         scene.layers.forEach((layer) => layer.clips.forEach((clip) => {
           if (clip.kind === "ui.paymentCollision" || clip.kind === "infographic.preset") clip.props.background = background;
+          if (clip.kind === "apple.motion" || clip.kind === "apple.iconFootage") {
+            if (mode === "chroma") { if (!(clip.id in chromaBackup.current)) chromaBackup.current[clip.id] = clip.props.background; clip.props.background = "#00FF00"; }
+            else if (clip.id in chromaBackup.current) { const old = chromaBackup.current[clip.id]; if (old === undefined) delete clip.props.background; else clip.props.background = old; delete chromaBackup.current[clip.id]; }
+          }
         }));
       });
       return current;
     });
-    setStatus(mode === "chroma" ? "Chroma green aktif. Hindari lime pada objek yang akan di-key." : "Background kembali ke Dark Navy brand.");
+    setStatus(mode === "chroma" ? "Chroma green aktif. Hindari lime pada objek yang akan di-key." : "Background kembali ke hitam Apple.");
   }
   function updateSelectedClip(patch: Partial<Clip>) {
     if (!selectedClip) return;
@@ -149,7 +165,7 @@ export default function App() {
       const form = new FormData(); form.append("file", file);
       const res = await fetch(`${API}/motion-assets`, { method: "POST", body: form });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload asset gagal");
+      if (!res.ok) throw new Error([data.error || "Render gagal", data.details].filter(Boolean).join("\n\n"));
       const asset = data.asset;
       updateProject((current) => ({ ...current, assets: { ...current.assets, [asset.id]: asset } }));
       setStatus(`${asset.label || file.name} siap digunakan dalam template.`);
@@ -174,26 +190,35 @@ export default function App() {
 
   function applyAccent() {
     if (!selectedClip || selectedClip.kind !== "typography.headline") return;
-    if (!accentWord.trim()) { setError("Masukkan Accent word terlebih dahulu."); return; }
+    const word = accentWord.trim();
+    if (!word) { setError("Masukkan Accent word terlebih dahulu."); return; }
     const colors = { Lime: "@colors.lime", Cream: "@colors.paper", Blue: "#2563EB" };
-    let accentId = "";
+    const fontKey = accentFont === "Great Vibes" ? "script" : "classic";
+    const inlineMatch = String(selectedClip.props.text || "").toLowerCase().includes(word.toLowerCase());
+    let nextClipId = selectedClip.id;
     updateProject((current) => {
       const layer = current.scenes[sceneIndex].layers[0];
-      const existing = layer.clips.find((clip) => clip.kind === "typography.headline" && clip.props.editorialAccentFor === selectedClip.id);
-      const titleFontSize = Number(selectedClip.props.fontSize || 56);
-      const titleMaxWidth = Number(selectedClip.props.maxWidth || 900);
-      const charactersPerLine = Math.max(10, Math.floor(titleMaxWidth / (titleFontSize * 0.56)));
-      const estimatedLines = Math.max(1, Math.ceil(String(selectedClip.props.text || "").length / charactersPerLine));
-      const x = Number(selectedClip.props.layout?.position?.[0] || 90);
-      const y = Number(selectedClip.props.layout?.position?.[1] || 120) + titleFontSize * (estimatedLines * 0.94 + 0.24);
-      const { highlight: _highlight, ...headlineProps } = selectedClip.props;
-      const props = { text: accentWord.trim(), layout: { position: [x + 8, y] }, font: accentFont === "Great Vibes" ? "script" : "classic", fontStyle: "italic", fontSize: Math.min(82, Math.max(46, titleFontSize * 0.92)), color: colors[accentColor], editorialAccentFor: selectedClip.id };
+      const { highlight: _highlight, accent: _accent, ...headlineProps } = selectedClip.props;
       const title = layer.clips.find((clip) => clip.id === selectedClip.id);
-      if (title) title.props = headlineProps;
-      if (existing) { existing.props = props; accentId = existing.id; } else { const created: Clip = { id: `accent-${safeId(selectedClip.id, "headline")}`, kind: "typography.headline", at: selectedClip.at + 8, durationFrames: Math.max(30, selectedClip.durationFrames - 8), enter: { preset: "slideUp", durationFrames: 15 }, props }; layer.clips.push(created); accentId = created.id; }
+      if (inlineMatch) {
+        layer.clips = layer.clips.filter((clip) => clip.props.editorialAccentFor !== selectedClip.id);
+        if (title) title.props = { ...headlineProps, accent: { word, font: fontKey, color: colors[accentColor] } };
+      } else {
+        const existing = layer.clips.find((clip) => clip.kind === "typography.headline" && clip.props.editorialAccentFor === selectedClip.id);
+        const titleFontSize = Number(selectedClip.props.fontSize || 56);
+        const titleMaxWidth = Number(selectedClip.props.maxWidth || 900);
+        const charactersPerLine = Math.max(10, Math.floor(titleMaxWidth / (titleFontSize * 0.56)));
+        const estimatedLines = Math.max(1, Math.ceil(String(selectedClip.props.text || "").length / charactersPerLine));
+        const x = Number(selectedClip.props.layout?.position?.[0] || 90);
+        const y = Number(selectedClip.props.layout?.position?.[1] || 120) + titleFontSize * (estimatedLines * 0.94 + 0.24);
+        const props = { text: word, layout: { position: [x + 8, y] }, font: fontKey, fontStyle: "italic", fontSize: Math.min(82, Math.max(46, titleFontSize * 0.92)), color: colors[accentColor], editorialAccentFor: selectedClip.id };
+        if (title) title.props = headlineProps;
+        if (existing) { existing.props = props; nextClipId = existing.id; }
+        else { const created: Clip = { id: `accent-${safeId(selectedClip.id, "headline")}`, kind: "typography.headline", at: selectedClip.at + 8, durationFrames: Math.max(30, selectedClip.durationFrames - 8), enter: { preset: "slideUp", durationFrames: 15 }, props }; layer.clips.push(created); nextClipId = created.id; }
+      }
       return current;
     });
-    setClipId(accentId); setStatus("Script italic diterapkan. Marker highlight pada headline ini dihapus agar tidak bertabrakan.");
+    setClipId(nextClipId); setStatus("Script italic diterapkan. Marker highlight pada headline ini dihapus agar tidak bertabrakan.");
   }
 
   function applyHighlight() {
@@ -201,12 +226,15 @@ export default function App() {
     const word = highlightWord.trim();
     if (!word) { setError("Masukkan satu kata yang ingin diberi stabilo."); return; }
     if (!String(selectedClip.props.text || "").toLowerCase().includes(word.toLowerCase())) { setError("Kata stabilo harus ada di dalam Text component ini."); return; }
-    const colors = { Yellow: "#FFFFFF", Lime: "#10B981", Blue: "#2563EB" };
+    const colors = { Yellow: "#FDE047", Lime: "#10B981", Blue: "#2563EB" };
     updateProject((current) => {
       const layer = current.scenes[sceneIndex].layers[0];
       layer.clips = layer.clips.filter((clip) => clip.props.editorialAccentFor !== selectedClip.id);
       const title = layer.clips.find((clip) => clip.id === selectedClip.id);
-      if (title) title.props = { ...title.props, highlight: { word, color: colors[highlightColor] } };
+      if (title) {
+        const { accent: _accent, ...rest } = title.props;
+        title.props = { ...rest, highlight: { word, color: colors[highlightColor] } };
+      }
       return current;
     });
     setStatus("Marker highlight diterapkan. Script italic pada headline ini dihapus agar tidak bertabrakan.");
@@ -218,27 +246,56 @@ export default function App() {
     catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
   }
+  const previewProject = useMemo(() => buildRenderProject(), [project, outputMode]);
+  const FORMATS = { landscape: { w: 1280, h: 720, label: "Landscape 16:9 (YouTube)" }, portrait: { w: 1080, h: 1920, label: "Portrait 9:16 (Shorts/Reels/TikTok)" }, square: { w: 1080, h: 1080, label: "Square 1:1" } } as const;
+  const formatKey = project.format.height > project.format.width ? "portrait" : project.format.height === project.format.width ? "square" : "landscape";
+  function setFormat(key: keyof typeof FORMATS) {
+    const next = FORMATS[key];
+    updateProject((current) => { current.format.width = next.w; current.format.height = next.h; return current; });
+    setStatus(`Format diubah ke ${next.label} (${next.w}×${next.h}).`);
+  }
+  // Satu sumber kebenaran: preview dan render memakai transformasi project yang sama.
+  function buildRenderProject(): Project {
+    const data = structuredClone(project);
+    if (outputMode === "alpha") {
+      data.format.background = "transparent";
+      data.scenes.forEach((scene) => {
+        scene.background = "transparent";
+        scene.layers.forEach((layer) => layer.clips.forEach((clip) => {
+          if (clip.kind === "apple.motion" || clip.kind === "apple.iconFootage") clip.props.background = "transparent";
+        }));
+      });
+    }
+    return data;
+  }
   async function renderProject() {
-    setLoading(true); setError(null); setStatus(null); setVideoUrl(null);
+    setLoading(true); setError(null); setStatus(null); setVideoUrl(null); setRenderJob(null);
     try {
-      const renderProjectData = structuredClone(project);
-      if (outputMode === "alpha") {
-        renderProjectData.format.background = "transparent";
-        renderProjectData.scenes.forEach((scene) => {
-          scene.background = "transparent";
-          scene.layers.forEach((layer) => layer.clips.forEach((clip) => {
-            if (clip.kind === "apple.motion" || clip.kind === "apple.iconFootage") clip.props.background = "transparent";
-          }));
-        });
-      }
-      const res = await fetch(`${API}/render-project`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ project: renderProjectData, audio, name: project.id, outputMode }) });
+      const res = await fetch(`${API}/render-project`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ project: buildRenderProject(), audio, name: project.id, outputMode }) });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Render gagal");
-      setVideoUrl(data.url);
-      setStatus(outputMode === "alpha" ? "Overlay transparan selesai. File MOV alpha tidak dapat diputar di browser atau Windows Media Player; import ke CapCut/Premiere." : "Render MP4 selesai.");
+      if (!res.ok) throw new Error([data.error || "Render gagal", data.details].filter(Boolean).join("\n\n"));
+      let view: RenderJobView | null = null;
+      for (;;) {
+        const poll = await fetch(`${API}/render-jobs/${data.jobId}`);
+        view = await poll.json();
+        setRenderJob(view);
+        if (!view || view.status !== "running") break;
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }
+      if (view?.status === "done" && view.url) {
+        setVideoUrl(view.url);
+        setStatus(outputMode === "alpha" ? "Overlay transparan selesai. File MOV alpha tidak dapat diputar di browser; import ke CapCut/Premiere." : "Render MP4 selesai.");
+      }
     }
     catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
+  }
+  async function cancelRender() {
+    if (!renderJob) return;
+    try { const res = await fetch(`${API}/render-jobs/${renderJob.id}/cancel`, { method: "POST" }); setRenderJob(await res.json()); } catch { /* polling akan menangkap status */ }
+  }
+  async function openOutputFolder() {
+    try { await fetch(`${API}/open-folder`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: renderJob?.file }) }); } catch { setError("Tidak bisa membuka folder. Buka folder out/ di dalam folder project secara manual."); }
   }
 
   return <div className={`motion-app ${advancedVisuals ? "advanced-mode" : "simple-mode"}`}>
@@ -246,16 +303,16 @@ export default function App() {
       <div className="motion-brand"><span>▶</span><div><strong>Motion Engine</strong><small>ZAID PRD V2</small></div></div>
       <div className="nav-section">PILIH PRESET</div>
       {projects.map((item) => <button key={item.id} className={`project-item ${project.id === item.project.id ? "active" : ""}`} onClick={() => { loadProject(item.project); setTab("builder"); }}>{item.title.replace(/^B-roll \d+ — /, "")}</button>)}
-      <button className="project-item advanced-toggle" onClick={() => setAdvancedVisuals((value) => !value)}>{advancedVisuals ? "← Mode mudah" : "⚙ Advanced"}</button>
-      {advancedVisuals && <><button className={`nav-tab ${tab === "builder" ? "active" : ""}`} onClick={() => setTab("builder")}>Scene Builder</button><button className={`nav-tab ${tab === "planner" ? "active" : ""}`} onClick={() => setTab("planner")}>Script Planner</button><button className="project-item add" onClick={() => loadProject(emptyProject())}>+ Project kosong</button></>}
+      <button className="project-item advanced-toggle" onClick={() => setAdvancedVisuals((value) => !value)}>{advancedVisuals ? "← Kembali ke mode mudah" : "Mode lanjutan (Scene Builder)"}</button>
+      {advancedVisuals && <><button className={`nav-tab ${tab === "builder" ? "active" : ""}`} onClick={() => setTab("builder")}>Scene Builder</button><button className={`nav-tab ${tab === "planner" ? "active" : ""}`} onClick={() => setTab("planner")}>Script Planner</button><button className={`nav-tab ${tab === "import" ? "active" : ""}`} onClick={() => setTab("import")}>Impor JSON dari AI</button><button className="project-item add" onClick={() => loadProject(emptyProject())}>+ Project kosong</button></>}
       <div className="nav-footer">{project.scenes.length} scenes · {(projectDuration / FPS).toFixed(1)}s</div>
     </aside>
 
     <main className="motion-main">
-      <header className="motion-header"><div><input className="project-title" value={project.title} onChange={(e) => updateProject((p) => ({ ...p, title: e.target.value, id: safeId(e.target.value, p.id) }))} /><span>{project.format.width}×{project.format.height} · {project.format.fps}fps</span></div><div style={{display:"flex",gap:10,alignItems:"center"}}><select value={outputMode} onChange={(e) => setOutputMode(e.target.value as "mp4" | "alpha")} title="Pilih MP4 untuk full-screen atau MOV alpha untuk overlay presenter" style={{height:44,padding:"0 12px",background:"#111827",color:"#fff",border:"1px solid #334155",borderRadius:4}}><option value="mp4">Preview / Full-screen MP4</option><option value="alpha">Overlay Alpha MOV — CapCut/Premiere</option></select><button className="render-button" disabled={loading || !project.scenes.length} onClick={renderProject}>{loading ? "Rendering…" : outputMode === "alpha" ? "▶ Render Alpha" : "▶ Render MP4"}</button></div></header>
-      {tab === "planner" ? <section className="planner-panel"><div className="planner-copy"><span>LOCAL STORY PLANNER</span><h1>Script → Visual Plan</h1><p>Planner memilih template Hook, Browser Demo, Workflow, Feature Grid, Comparison, dan Conclusion secara rule-based. Tidak memakai API atau model AI eksternal.</p></div><textarea value={script} onChange={(e) => setScript(e.target.value)} placeholder="Paste script video Anda di sini…" /><button className="planner-button" disabled={loading} onClick={makePlan}>✦ Buat Visual Plan</button><div className="planner-hint">Setelah jadi, Anda dapat review dan edit tiap Scene serta Component pada Scene Builder.</div></section> : <section className="builder-panel">
+      <header className="motion-header"><div><input className="project-title" value={project.title} onChange={(e) => updateProject((p) => ({ ...p, title: e.target.value, id: safeId(e.target.value, p.id) }))} /><span>{project.format.width}×{project.format.height} · {project.format.fps}fps</span></div><div style={{display:"flex",gap:10,alignItems:"center"}}><select value={formatKey} onChange={(e) => setFormat(e.target.value as keyof typeof FORMATS)} title="Ukuran video yang dirender" style={{height:44,padding:"0 12px"}}>{Object.entries(FORMATS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select><select value={outputMode} onChange={(e) => setOutputMode(e.target.value as "mp4" | "alpha")} title="Pilih MP4 untuk full-screen atau MOV alpha untuk overlay presenter" style={{height:44,padding:"0 12px",background:"#111827",color:"#fff",border:"1px solid #334155",borderRadius:4}}><option value="mp4">Preview / Full-screen MP4</option><option value="alpha">Overlay Alpha MOV — CapCut/Premiere</option></select><button className="render-button" disabled={loading || !project.scenes.length} onClick={renderProject}>{loading ? (renderJob?.status === "running" ? `Merender ${renderJob.progress}%` : "Memulai…") : outputMode === "alpha" ? "▶ Render Alpha" : "▶ Render MP4"}</button></div></header>
+      {tab === "import" ? <ImportJson onLoad={(p) => { loadProject(p); setTab("builder"); setStatus("JSON dari AI dimuat. Cek preview, lalu klik Render."); }} /> : tab === "planner" ? <section className="planner-panel"><div className="planner-copy"><span>LOCAL STORY PLANNER</span><h1>Script → Visual Plan</h1><p>Planner memilih template Hook, Browser Demo, Workflow, Feature Grid, Comparison, dan Conclusion secara rule-based. Tidak memakai API atau model AI eksternal.</p></div><textarea value={script} onChange={(e) => setScript(e.target.value)} placeholder="Paste script video Anda di sini…" /><button className="planner-button" disabled={loading} onClick={makePlan}>✦ Buat Visual Plan</button><div className="planner-hint">Setelah jadi, Anda dapat review dan edit tiap Scene serta Component pada Scene Builder.</div></section> : <section className="builder-panel">
         <div className="scene-rail"><div className="section-head">SCENES <button onClick={addScene}>+ Add</button></div>{project.scenes.map((scene, index) => <div className={`scene-card ${index === sceneIndex ? "active" : ""}`} key={scene.id} onClick={() => { setSceneIndex(index); setClipId(null); }}><div><b>{String(index + 1).padStart(2, "0")}</b><strong>{scene.id.replace(/-/g, " ")}</strong><small>{(scene.durationFrames / FPS).toFixed(1)} sec · {scene.layers.flatMap((layer) => layer.clips).length} clips</small></div>{project.scenes.length > 1 && <button onClick={(e) => { e.stopPropagation(); deleteScene(index); }}>×</button>}</div>)}</div>
-        <div className="stage"><div className="stage-canvas"><div className="stage-label">{selectedScene ? selectedScene.id : "No scene"}</div><div className="stage-preview" aria-hidden="true">{selectedScene?.layers.flatMap((layer) => layer.clips).filter((clip) => clip.kind === "apple.motion" || clip.kind === "apple.iconFootage").map((clip) => <AppleMotionPreview key={`apple-preview-${clip.id}`} props={clip.kind === "apple.iconFootage" ? {...clip.props, variant: "icon-footage"} : clip.props} />)}{selectedScene?.layers.flatMap((layer) => layer.clips).filter((clip) => clip.kind === "media.image" || clip.kind === "media.video").map((clip) => { const asset = project.assets[clip.props.asset]; return asset?.src ? <div className="preview-media" key={`preview-${clip.id}`} style={{ left: `${(clip.props.layout?.position?.[0] || 0) / 1280 * 100}%`, top: `${(clip.props.layout?.position?.[1] || 0) / 720 * 100}%`, width: `${(clip.props.layout?.width || 1280) / 1280 * 100}%`, height: `${(clip.props.layout?.height || 720) / 720 * 100}%`, opacity: clip.props.opacity ?? 1 }}><img src={asset.src} alt="" /></div> : null; })}{selectedScene?.layers.flatMap((layer) => layer.clips).filter((clip) => clip.kind === "typography.headline").map((clip) => <div key={`type-${clip.id}`} className={`preview-type ${clip.props.font === "script" ? "script" : ""}`} style={{ left: `${(clip.props.layout?.position?.[0] || 90) / 1280 * 100}%`, top: `${(clip.props.layout?.position?.[1] || 120) / 720 * 100}%`, color: clip.props.color === "@colors.lime" ? "var(--lime)" : clip.props.color === "@colors.paper" ? "var(--cream)" : clip.props.color || "var(--cream)", fontSize: `${Math.min(9, Math.max(2.5, (clip.props.fontSize || 56) / 12))}vw`, maxWidth: `${(clip.props.maxWidth || 720) / 1280 * 100}%` }}>{clip.props.text}</div>)}</div>{selectedScene?.layers.flatMap((layer) => layer.clips).map((clip) => <button key={clip.id} className={`stage-clip ${clipId === clip.id ? "selected" : ""}`} style={{ left: `${Math.min(76, 8 + clip.at / selectedScene.durationFrames * 70)}%`, top: `${Math.min(82, 18 + (clip.props.layout?.position?.[1] || clip.props.position?.[1] || 0) / 720 * 58)}%` }} onClick={() => setClipId(clip.id)}>{clip.kind}</button>)}</div>{videoUrl && (outputMode === "alpha" ? <div className="alpha-output-guide"><strong>✓ Overlay Alpha selesai</strong><p>File ini adalah MOV ProRes 4444 transparan. Browser dan pemutar bawaan Windows memang tidak bisa mem-preview codec ini.</p><ol><li>Download file MOV.</li><li>Import ke CapCut Desktop atau Premiere.</li><li>Letakkan di track video di atas footage/talking head.</li><li>Jangan memakai Chroma Key.</li></ol><a href={videoUrl} download>⬇ Download MOV Alpha</a><button onClick={() => { setOutputMode("mp4"); setVideoUrl(null); }}>Render MP4 untuk preview dulu</button></div> : <div className="render-preview"><video src={videoUrl} controls autoPlay loop /><a href={videoUrl} download>⬇ Download MP4</a></div>)}</div>
+        <div className="stage"><div className={`stage-canvas ${outputMode === "alpha" ? "alpha-checker" : ""}`} style={{ aspectRatio: `${project.format.width} / ${project.format.height}`, width: formatKey === "landscape" ? "100%" : `min(100%, ${(64 * project.format.width) / project.format.height}vh)`, maxHeight: "none", margin: formatKey === "landscape" ? undefined : "0 auto" }}><div className="stage-label">{selectedScene ? selectedScene.id : "No scene"}</div><div className="stage-preview" style={{pointerEvents:"auto"}}><LivePreview project={previewProject} audio={audio} /></div></div><p className="preview-hint">Preview mulai tanpa suara. Klik ikon speaker di pemutar untuk mendengar SFX.{outputMode === "alpha" ? " Pola kotak-kotak = bagian transparan." : ""}</p>{renderJob && <RenderPanel job={renderJob} onCancel={cancelRender} onOpenFolder={openOutputFolder} onClose={() => setRenderJob(null)} />}{videoUrl && (outputMode === "alpha" ? <div className="alpha-output-guide"><strong>✓ Overlay Alpha selesai</strong><p>File ini adalah MOV ProRes 4444 transparan. Browser dan pemutar bawaan Windows memang tidak bisa mem-preview codec ini.</p><ol><li>Download file MOV.</li><li>Import ke CapCut Desktop atau Premiere.</li><li>Letakkan di track video di atas footage/talking head.</li><li>Jangan memakai Chroma Key.</li></ol><a href={videoUrl} download>⬇ Download MOV Alpha</a><button onClick={() => { setOutputMode("mp4"); setVideoUrl(null); }}>Render MP4 untuk preview dulu</button></div> : <div className="render-preview"><video src={videoUrl} controls autoPlay loop /><a href={videoUrl} download>⬇ Download MP4</a></div>)}</div>
         <div className="timeline"><div className="timeline-title">TIMELINE · {selectedScene ? (selectedScene.durationFrames / FPS).toFixed(1) : 0}s</div>{selectedScene?.layers.flatMap((layer) => layer.clips).map((clip) => <button key={clip.id} className={`timeline-clip ${clipId === clip.id ? "selected" : ""}`} style={{ marginLeft: `${clip.at / selectedScene.durationFrames * 100}%`, width: `${Math.max(10, clip.durationFrames / selectedScene.durationFrames * 100)}%` }} onClick={() => setClipId(clip.id)}>{clip.kind}</button>)}</div>
       </section>}
       {status && <div className="motion-status success">✓ {status}</div>}{error && <div className="motion-status error">⚠ {error}</div>}
@@ -270,7 +327,8 @@ export default function App() {
           {typeof selectedClip.props.rate === "number" && <label>Nilai kurs rupiah<input type="number" value={selectedClip.props.rate} onChange={(e) => updateSelectedProp("rate", Number(e.target.value))} /></label>}
           {typeof selectedClip.props.currency === "string" && <label>Pasangan mata uang<input value={selectedClip.props.currency} onChange={(e) => updateSelectedProp("currency", e.target.value)} /></label>}
           {typeof selectedClip.props.period === "string" && <label>Label periode<input value={selectedClip.props.period} onChange={(e) => updateSelectedProp("period", e.target.value)} /></label>}
-          {typeof selectedClip.props.eyebrow === "string" && <label>Judul utama<input value={selectedClip.props.eyebrow} onChange={(e) => updateSelectedProp("eyebrow", e.target.value)} /></label>}
+          {selectedClip.kind === "typography.mixed" && Array.isArray(selectedClip.props.lines) && <div className="mixed-editor"><small>Ubah teks tiap kata. Gaya (font, ukuran, warna) mengikuti preset.</small>{selectedClip.props.lines.map((line: any, li: number) => <div className="mixed-line" key={li}>{line.words.map((word: any, wi: number) => <input key={wi} value={word.t} style={{ flex: Math.max(1, word.t.length) }} onChange={(e) => updateSelectedProp("lines", selectedClip.props.lines.map((l: any, a: number) => a !== li ? l : { ...l, words: l.words.map((w: any, b: number) => b !== wi ? w : { ...w, t: e.target.value }) }))} />)}</div>)}</div>}
+          {(typeof selectedClip.props.eyebrow === "string" || selectedClip.kind === "typography.headline") && <label>{selectedClip.kind.startsWith("typography.") ? "Label atas (Eyebrow)" : "Judul utama"}<input value={selectedClip.props.eyebrow || ""} onChange={(e) => updateSelectedProp("eyebrow", e.target.value || undefined)} placeholder="opsional, mis. PESAN UTAMA" /></label>}
           {typeof selectedClip.props.italicWord === "string" && <label>Kata italic<input value={selectedClip.props.italicWord} onChange={(e) => updateSelectedProp("italicWord", e.target.value)} /></label>}
           {typeof selectedClip.props.message === "string" && <label>Pesan<textarea rows={3} value={selectedClip.props.message} onChange={(e) => updateSelectedProp("message", e.target.value)} /></label>}
           {typeof selectedClip.props.greeting === "string" && <label>Salam<input value={selectedClip.props.greeting} onChange={(e) => updateSelectedProp("greeting", e.target.value)} /></label>}
@@ -281,13 +339,14 @@ export default function App() {
           {typeof selectedClip.props.plusPrice === "string" && <label>Harga Plus<input value={selectedClip.props.plusPrice} onChange={(e) => updateSelectedProp("plusPrice", e.target.value)} /></label>}
           {typeof selectedClip.props.businessPrice === "string" && <label>Harga Business<input value={selectedClip.props.businessPrice} onChange={(e) => updateSelectedProp("businessPrice", e.target.value)} /></label>}
           {typeof selectedClip.props.title === "string" && <label>Judul<input value={selectedClip.props.title} onChange={(e) => updateSelectedProp("title", e.target.value)} /></label>}
+          {typeof selectedClip.props.subtitle === "string" && <label>Subjudul<textarea rows={2} value={selectedClip.props.subtitle} onChange={(e) => updateSelectedProp("subtitle", e.target.value)} /></label>}
           {(selectedClip.kind === "apple.motion" || selectedClip.kind === "apple.iconFootage") && <label>Ikon<select value={selectedClip.props.icon || (selectedClip.kind === "apple.iconFootage" ? "microchip" : "auto")} onChange={(e) => updateSelectedProp("icon", e.target.value === "auto" ? undefined : e.target.value)}>{lucideIcons.map((icon) => <option value={icon} key={icon}>{icon === "auto" ? "Otomatis sesuai preset" : icon === "none" ? "Tanpa ikon" : icon}</option>)}</select></label>}
           {selectedClip.kind === "apple.iconFootage" && <label>Gerakan ikon<select value={selectedClip.props.motion || "orbit"} onChange={(e) => updateSelectedProp("motion", e.target.value)}>{iconMotions.map((motion) => <option value={motion} key={motion}>{motion}</option>)}</select></label>}
           {typeof selectedClip.props.centerLabel === "string" && <label>Label tengah<input value={selectedClip.props.centerLabel} onChange={(e) => updateSelectedProp("centerLabel", e.target.value)} /></label>}
           {typeof selectedClip.props.text === "string" && <><label>Teks <small>Tekan Enter untuk membuat baris baru</small><textarea className="text-input" rows={3} value={selectedClip.props.text} onChange={(e) => updateSelectedProp("text", e.target.value)} /></label>{selectedClip.kind.startsWith("typography.") && <section className="highlight-editor"><span>MARKER HIGHLIGHT</span><label>Highlight 1 kata<input value={highlightWord} onChange={(e) => setHighlightWord(e.target.value)} placeholder="misalnya: RAM 2GB" /></label><label>Warna stabilo<select value={highlightColor} onChange={(e) => setHighlightColor(e.target.value as typeof highlightColor)}><option>Yellow</option><option>Lime</option><option>Blue</option></select></label><button className="apply-highlight" onClick={applyHighlight}>Gunakan Marker Saja</button></section>}{selectedClip.kind === "typography.headline" && <section className="accent-editor"><span>ACCENT TYPOGRAPHY</span><label>Kata italic<input value={accentWord} onChange={(e) => setAccentWord(e.target.value)} placeholder="misalnya: lebih" /></label><label>Font italic<select value={accentFont} onChange={(e) => setAccentFont(e.target.value as typeof accentFont)}><option>Great Vibes</option><option>Instrument Serif italic</option></select></label><button className="apply-accent" onClick={applyAccent}>Gunakan Script Saja</button></section>}</>}
           {advancedVisuals && <details className="advanced-props"><summary>Props JSON</summary><textarea key={selectedClip.id} className="props-json" defaultValue={JSON.stringify(selectedClip.props, null, 2)} onBlur={(e) => updatePropsJson(e.target.value)} /></details>}
         </div>}
-        {advancedVisuals && <div className="background-box"><span>BACKGROUND OUTPUT</span><select value={hasFullDashboard ? "dashboard" : backgroundMode} disabled={hasFullDashboard} onChange={(e) => setBackgroundMode(e.target.value as "brand" | "chroma")}><option value="brand">Brand · Dark Navy</option><option value="chroma">Chroma Green</option>{hasFullDashboard && <option value="dashboard">Full Dashboard · Locked</option>}</select><small>{hasFullDashboard ? "Dashboard memenuhi seluruh frame." : "Chroma hanya dipakai bila benar-benar dibutuhkan."}</small></div>}
+        {advancedVisuals && <div className="background-box"><span>BACKGROUND OUTPUT</span><select value={hasFullDashboard ? "dashboard" : backgroundMode} disabled={hasFullDashboard} onChange={(e) => setBackgroundMode(e.target.value as "brand" | "chroma")}><option value="brand">Sesuai preset (wallpaper Apple)</option><option value="chroma">Hijau chroma key (tanpa wallpaper)</option>{hasFullDashboard && <option value="dashboard">Full Dashboard · Locked</option>}</select><small>{hasFullDashboard ? "Dashboard memenuhi seluruh frame." : "Chroma hanya dipakai bila benar-benar dibutuhkan."}</small></div>}
         <div className="audio-box"><span>SOUND</span><label><input type="checkbox" checked={audio.sfxEnabled} onChange={(e) => setAudio({ ...audio, sfxEnabled: e.target.checked })} /> Aktifkan SFX</label>{advancedVisuals && <label><input type="checkbox" checked={audio.padEnabled} onChange={(e) => setAudio({ ...audio, padEnabled: e.target.checked })} /> Ambient pad</label>}</div>
       </>}
     </aside>

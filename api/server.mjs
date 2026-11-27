@@ -8,8 +8,8 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import { spawn } from "node:child_process";
-import { writeFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
-import { join, dirname, extname } from "node:path";
+import { writeFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, dirname, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { legacyPresetToMotionProject } from "../scripts/legacy-motion.mjs";
 import { planScript } from "../scripts/motion-templates.mjs";
@@ -24,6 +24,19 @@ const MEDIA_DIR = join(ROOT, "public", "uploads");
 const AUDIO_EXTENSIONS = new Set([".wav", ".mp3", ".ogg", ".m4a", ".flac"]);
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 const VIDEO_EXTENSIONS = new Set([".mp4", ".webm", ".mov"]);
+const REMOTION_CLI = join(ROOT, "node_modules", "@remotion", "cli", "remotion-cli.js");
+const MAX_RENDER_LOG_CHARS = 16000;
+const RENDER_TIMEOUT_MS = "120000";
+
+function appendRenderLog(current, chunk) {
+  const next = current + chunk.toString();
+  return next.length > MAX_RENDER_LOG_CHARS ? next.slice(-MAX_RENDER_LOG_CHARS) : next;
+}
+
+function renderErrorMessage(log) {
+  const lines = log.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  return lines.slice(-8).join("\n") || "Renderer berhenti tanpa memberikan detail error.";
+}
 
 mkdirSync(CUSTOM_SFX_DIR, { recursive: true });
 mkdirSync(MEDIA_DIR, { recursive: true });
@@ -83,44 +96,121 @@ function listCustomSfx() {
     }));
 }
 
+// ─── Render job (asinkron): progres, batal, lokasi hasil ───
+const renderJobs = new Map();
+const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
+
+function jobView(job) {
+  const elapsed = ((job.endedAt || Date.now()) - job.startedAt) / 1000;
+  const eta = job.status === "running" && job.progress > 0.05 ? Math.max(0, elapsed / job.progress - elapsed) : null;
+  return {
+    id: job.id, status: job.status, stage: job.stage, progress: Math.round(job.progress * 100), elapsed: Math.round(elapsed),
+    eta: eta === null ? null : Math.round(eta), mode: job.mode, name: job.name,
+    url: job.url || null, file: job.file || null, folder: job.folder || null, sizeMB: job.sizeMB ?? null, error: job.error || null,
+  };
+}
+
+function killTree(proc) {
+  if (!proc || proc.exitCode !== null) return;
+  if (process.platform === "win32") spawn("taskkill", ["/pid", String(proc.pid), "/T", "/F"], { stdio: "ignore" });
+  else proc.kill("SIGTERM");
+}
+
+function parseProgress(job, text) {
+  const clean = text.replace(ANSI, "");
+  let m;
+  if ((m = [...clean.matchAll(/Rendered (\d+)\/(\d+)/g)].pop())) { job.rendered = +m[1]; job.total = +m[2]; }
+  if ((m = [...clean.matchAll(/Encoded (\d+)\/(\d+)/g)].pop())) { job.encoded = +m[1]; job.total = +m[2] || job.total; }
+  if (/Downloading Chrome|Downloading browser/i.test(clean)) job.stage = "Mengunduh browser Chrome (hanya render pertama, perlu internet)";
+  else if (/Bundling|Bundled/i.test(clean) && !job.total) job.stage = "Menyiapkan project";
+  if (job.total) {
+    const frames = job.rendered || 0, enc = job.encoded || 0;
+    job.progress = Math.min(0.99, 0.06 + 0.94 * ((frames + enc) / (2 * job.total)));
+    job.stage = enc > 0 && enc >= frames * 0.98 && frames >= job.total ? "Menyusun video (encoding)" : `Merender frame ${frames}/${job.total}`;
+  }
+}
+
 function startMotionRender(res, project, audio, name = "motion-project", outputMode = "mp4") {
   if (renderBusy) {
-    return res.status(409).json({ error: "Render sedang berjalan. Tunggu sampai render sebelumnya selesai." });
+    return res.status(409).json({ error: "Render sedang berjalan. Tunggu sampai selesai atau batalkan dulu." });
   }
   renderBusy = true;
   mkdirSync(JOBS_DIR, { recursive: true });
   const safeName = (name || "motion-project").replace(/[^a-zA-Z0-9-_]/g, "-");
   const jobId = `${Date.now()}-${safeName}`;
   const jobPath = join(JOBS_DIR, `${jobId}.json`);
-  const job = {
+  const jobData = {
     project,
     audio: audio || { sfxEnabled: true, padEnabled: true, sfxVolume: 0.7, padVolume: 0.4 },
   };
-  writeFileSync(jobPath, JSON.stringify({ job }, null, 2));
+  writeFileSync(jobPath, JSON.stringify({ job: jobData }, null, 2));
 
   const alphaOutput = outputMode === "alpha";
-  const outputArg = `out/${safeName}-${Date.now()}.${alphaOutput ? "mov" : "mp4"}`;
-  const isWin = process.platform === "win32";
-  const remotionBin = isWin ? "node_modules\\.bin\\remotion.cmd" : "node_modules/.bin/remotion";
+  const outputRel = `${safeName}-${Date.now()}.${alphaOutput ? "mov" : "mp4"}`;
+  const outputArg = `out/${outputRel}`;
   const renderJobPath = join("out", "jobs", `${jobId}.json`);
-  const renderArgs = ["render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", "1"];
+  const renderArgs = ["render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", "1", "--timeout", RENDER_TIMEOUT_MS, "--chrome-mode", "chrome-for-testing"];
   if (alphaOutput) renderArgs.push("--image-format=png", "--pixel-format=yuva444p10le", "--codec=prores", "--prores-profile=4444");
-  const proc = spawn(remotionBin, renderArgs, { cwd: ROOT, shell: isWin });
-  let stderr = "";
-  proc.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+  const proc = spawn(process.execPath, [REMOTION_CLI, ...renderArgs], { cwd: ROOT, shell: false });
+
+  const job = {
+    id: jobId, name: safeName, mode: alphaOutput ? "alpha" : "mp4", status: "running", stage: "Menyiapkan project", progress: 0.02,
+    startedAt: Date.now(), proc, cancelled: false, rendered: 0, encoded: 0, total: 0,
+    file: outputRel, folder: OUT_DIR, url: null, error: null,
+  };
+  renderJobs.set(jobId, job);
+  for (const key of [...renderJobs.keys()].slice(0, -20)) renderJobs.delete(key);
+
+  let renderLog = "";
+  const onData = (chunk) => { renderLog = appendRenderLog(renderLog, chunk); parseProgress(job, chunk.toString()); };
+  proc.stdout.on("data", onData);
+  proc.stderr.on("data", onData);
   proc.on("error", (error) => {
-    renderBusy = false;
-    if (!res.headersSent) res.status(500).json({ error: `Tidak bisa memulai renderer: ${error.message}` });
+    renderBusy = false; job.status = "error"; job.endedAt = Date.now(); job.error = `Tidak bisa memulai renderer: ${error.message}`;
   });
   proc.on("close", (code) => {
-    renderBusy = false;
+    if (job.cancelled) return;
+    renderBusy = false; job.endedAt = Date.now();
     if (code === 0) {
-      res.json({ ok: true, url: `/out/${outputArg.replace(/^out\//, "")}` });
+      job.status = "done"; job.progress = 1; job.stage = "Selesai"; job.url = `/out/${outputRel}`;
+      try { job.sizeMB = Math.round((statSync(join(OUT_DIR, outputRel)).size / 1048576) * 10) / 10; } catch { /* ignore */ }
     } else {
-      res.status(500).json({ error: "Render gagal", code, stderr });
+      job.status = "error"; job.stage = "Gagal"; job.error = renderErrorMessage(renderLog);
     }
   });
+  res.json({ ok: true, jobId });
 }
+
+app.get("/render-jobs/:id", (req, res) => {
+  const job = renderJobs.get(req.params.id);
+  if (!job) return res.status(404).json({ error: "Job tidak ditemukan." });
+  res.json(jobView(job));
+});
+
+app.post("/render-jobs/:id/cancel", (req, res) => {
+  const job = renderJobs.get(req.params.id);
+  if (!job) return res.status(404).json({ error: "Job tidak ditemukan." });
+  if (job.status === "running") {
+    job.cancelled = true; job.status = "cancelled"; job.stage = "Dibatalkan"; job.endedAt = Date.now();
+    renderBusy = false; // proses Chrome butuh beberapa detik untuk menutup; render baru boleh langsung dimulai
+    killTree(job.proc);
+  }
+  res.json(jobView(job));
+});
+
+// Buka folder out/ (atau menyorot file hasil) di file manager komputer ini.
+app.post("/open-folder", (req, res) => {
+  const file = typeof req.body?.file === "string" ? basename(req.body.file) : "";
+  const target = file && existsSync(join(OUT_DIR, file)) ? join(OUT_DIR, file) : OUT_DIR;
+  try {
+    if (process.platform === "win32") spawn("explorer.exe", file && target !== OUT_DIR ? [`/select,${target}`] : [OUT_DIR], { stdio: "ignore", detached: true }).unref();
+    else if (process.platform === "darwin") spawn("open", file && target !== OUT_DIR ? ["-R", target] : [OUT_DIR], { stdio: "ignore", detached: true }).unref();
+    else spawn("xdg-open", [OUT_DIR], { stdio: "ignore", detached: true }).unref();
+    res.json({ ok: true, path: target });
+  } catch (error) {
+    res.status(500).json({ error: error.message, path: target });
+  }
+});
 
 // ─── POST /render ───
 // Body: { style, name, lines, audio: { sfxEnabled, padEnabled, sfxVolume, padVolume } }
@@ -205,22 +295,17 @@ app.post("/render", async (req, res) => {
   const safeName = (name || "broll").replace(/[^a-zA-Z0-9-_]/g, "-");
   const outputArg = `out/${safeName}-${Date.now()}.mp4`;
 
-  // Spawn render
-  const isWin = process.platform === "win32";
-  const remotionBin = isWin
-    ? "node_modules\\.bin\\remotion.cmd"
-    : "node_modules/.bin/remotion";
-
+  // Spawn render through Node directly so Windows paths never need shell quoting.
   const renderJobPath = join("out", "jobs", `${jobId}.json`);
   const proc = spawn(
-    remotionBin,
-    ["render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", "1"],
-    { cwd: ROOT, shell: isWin }
+    process.execPath,
+    [REMOTION_CLI, "render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", "1", "--timeout", RENDER_TIMEOUT_MS, "--chrome-mode", "chrome-for-testing"],
+    { cwd: ROOT, shell: false }
   );
 
-  let stderr = "";
-  proc.stderr.on("data", (d) => { stderr += d.toString(); });
-  proc.stdout.on("data", () => {});
+  let renderLog = "";
+  proc.stdout.on("data", (chunk) => { process.stdout.write(chunk); renderLog = appendRenderLog(renderLog, chunk); });
+  proc.stderr.on("data", (chunk) => { process.stderr.write(chunk); renderLog = appendRenderLog(renderLog, chunk); });
 
   proc.on("error", (error) => {
     renderBusy = false;
@@ -235,7 +320,7 @@ app.post("/render", async (req, res) => {
       const filename = outputArg.replace(/^out\//, "");
       res.json({ ok: true, url: `/out/${filename}` });
     } else {
-      res.status(500).json({ error: "render failed", code, stderr });
+      res.status(500).json({ error: "Render gagal", code, details: renderErrorMessage(renderLog) });
     }
   });
 });

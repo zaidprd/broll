@@ -1,0 +1,80 @@
+import { useState } from "react";
+import aiPrompt from "../../docs/AI-PROMPT.md?raw";
+import { parseMotionProject } from "../../src/engine/MotionSchema";
+import { validateMotionProject } from "../../src/engine/MotionValidator";
+
+type Result = { ok: true; project: any; warnings: string[] } | { ok: false; errors: string[] };
+
+// Terima JSON mentah ataupun jawaban AI yang dibungkus ```json ... ```.
+function extractJson(text: string): string {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const body = (fenced ? fenced[1] : text).trim();
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  return start >= 0 && end > start ? body.slice(start, end + 1) : body;
+}
+
+export function validateProjectText(text: string): Result {
+  let data: unknown;
+  try {
+    data = JSON.parse(extractJson(text));
+  } catch (error: any) {
+    return { ok: false, errors: [`JSON tidak bisa dibaca: ${error.message}. Pastikan kutip, koma, dan kurung lengkap.`] };
+  }
+  try {
+    const project = parseMotionProject(data);
+    const diagnostics = validateMotionProject(project);
+    const errors = diagnostics.filter((d) => d.level === "error").map((d) => `${d.path}: ${d.message}`);
+    if (errors.length) return { ok: false, errors };
+    return { ok: true, project, warnings: diagnostics.filter((d) => d.level === "warning").map((d) => `${d.path}: ${d.message}`) };
+  } catch (error: any) {
+    const issues: any[] | undefined = error?.issues;
+    return { ok: false, errors: issues ? issues.map((i) => `${i.path.join(".") || "root"}: ${i.message}`) : [String(error?.message || error)] };
+  }
+}
+
+export default function ImportJson({ onLoad }: { onLoad: (project: any) => void }) {
+  const [text, setText] = useState("");
+  const [result, setResult] = useState<Result | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  async function copy(value: string, label: string) {
+    try { await navigator.clipboard.writeText(value); setCopied(label); setTimeout(() => setCopied(null), 2200); } catch { setCopied("Gagal menyalin — salin manual"); }
+  }
+  function submit() {
+    const next = validateProjectText(text);
+    setResult(next);
+    if (next.ok) onLoad(next.project);
+  }
+  const errorMessage = result && !result.ok
+    ? `JSON yang kamu buat gagal divalidasi. Perbaiki semua masalah berikut, lalu kirim ulang JSON LENGKAP (hanya JSON):\n${result.errors.map((e) => `- ${e}`).join("\n")}`
+    : "";
+
+  return (
+    <section className="import-panel">
+      <h1>Impor JSON dari AI</h1>
+      <p className="import-lead">Minta AI apa saja (ChatGPT, Claude, Gemini, dll.) membuatkan project, tempel hasilnya di sini, lalu render.</p>
+      <ol className="import-steps">
+        <li>
+          <b>Salin prompt</b> dan tempel ke AI favoritmu. Ganti bagian <i>PERMINTAAN SAYA</i> di akhir prompt dengan keinginanmu.
+          <div className="import-actions"><button className="render-button" onClick={() => copy(aiPrompt, "Prompt disalin")}>Salin prompt untuk AI</button>{copied && <span className="import-copied">{copied}</span>}</div>
+        </li>
+        <li><b>Tempel jawaban AI</b> (JSON) di kotak berikut.</li>
+        <li><b>Validasi &amp; muat</b>. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>
+      </ol>
+      <textarea className="import-text" value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} placeholder='Tempel JSON di sini, misalnya {"schemaVersion":"1.0", ...}' spellCheck={false} />
+      <div className="import-actions">
+        <button className="render-button" onClick={submit} disabled={!text.trim()}>Validasi &amp; muat ke editor</button>
+        {result?.ok && <span className="import-ok">✓ Valid — project dimuat{result.warnings.length ? ` (${result.warnings.length} peringatan)` : ""}</span>}
+      </div>
+      {result && !result.ok && (
+        <div className="import-errors" role="alert">
+          <strong>JSON belum valid ({result.errors.length} masalah)</strong>
+          <ul>{result.errors.slice(0, 12).map((e, i) => <li key={i}>{e}</li>)}</ul>
+          <button className="render-folder" onClick={() => copy(errorMessage, "Pesan error disalin — tempel ke AI")}>Salin pesan error untuk AI</button>
+        </div>
+      )}
+      {result?.ok && result.warnings.length > 0 && <ul className="import-warnings">{result.warnings.slice(0, 8).map((w, i) => <li key={i}>{w}</li>)}</ul>}
+    </section>
+  );
+}

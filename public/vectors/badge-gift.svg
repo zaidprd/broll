@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="112" y1="112" x2="16" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2563eb" stop-opacity="0.25"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-1" cx="64" cy="64" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.7" stop-color="#10b981" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0.85"/>
+    </radialGradient>
+  </defs>
+  <title>Untitled-1</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M44 16 L84 16 C99.464 16 112 28.536 112 44 L112 84 C112 99.464 99.464 112 84 112 L44 112 C28.536 112 16 99.464 16 84 L16 44 C16 28.536 28.536 16 44 16 Z" fill="url(#linear-gradient-1)" stroke="#10b981" stroke-width="2.5" stroke-miterlimit="10"/>
+    <path d="M64 28 L73.899 54.101 L100 64 L73.899 73.899 L64 100 L54.101 73.899 L28 64 L54.101 54.101 Z" fill="url(#radial-gradient-1)"/>
+    <path d="M95.762 25.663 L94.719 34.732 L102.337 39.762 L93.268 38.719 L88.238 46.337 L89.281 37.268 L81.663 32.238 L90.732 33.281 Z" fill="#ffffff"/>
+  </g>
+</svg>

@@ -179,14 +179,16 @@ export const OfferDashboard: React.FC<{
         </div>
 
         <div style={{position: "absolute", left: cardPosition[0], top: cardPosition[1], width: 810, height: 126, borderRadius: 24, background: theme.bg, border: `1px solid rgba(255,255,255,${0.12 + glow * 0.28})`, boxShadow: `0 18px 60px rgba(30,41,59,.48), 0 0 ${glow * 46}px ${accent}`, opacity: cardOpacity, translate: `0px ${cardY}px`, scale: click}}>
-          <div style={{position: "absolute", left: 24, top: 24, width: 78, height: 78, borderRadius: 20, background: `${accent}22`, border: `1px solid ${accent}66`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 42}}>🎁</div>
+          <div style={{position: "absolute", left: 24, top: 24, width: 78, height: 78, borderRadius: 20, background: `${accent}18`, border: `1px solid ${accent}66`, display: "flex", alignItems: "center", justifyContent: "center"}}>
+            <Img src={staticFile("vectors/badge-gift.svg")} style={{width: 58, height: 58, filter: `drop-shadow(0 0 12px ${accent}66)`}} />
+          </div>
           <div style={{position: "absolute", left: 126, top: 26, color: theme.text, font: "800 24px Plus Jakarta Sans", letterSpacing: -.5}}>{offerTitle}</div>
           <div style={{position: "absolute", left: 126, top: 62, width: 450, color: theme.surface, font: "16px Inter", lineHeight: 1.4}}>{offerBody}</div>
           <div style={{position: "absolute", right: 30, top: 39, minWidth: 142, height: 50, borderRadius: 27, background: glow > .1 ? accent : theme.surface, color: theme.bg, display: "flex", alignItems: "center", justifyContent: "center", font: "700 16px Inter", padding: "0 18px"}}>{buttonLabel}</div>
         </div>
       </div>
 
-      <div style={{position: "absolute", left: cursorX, top: cursorY, color: "#FFF", fontSize: 50, lineHeight: 1, filter: "drop-shadow(0 4px 5px rgba(0,0,0,.75))", scale: click}}>↖</div>
+      <Img src={staticFile("vectors/cursor-apple.svg")} style={{position: "absolute", left: cursorX, top: cursorY, width: 46, height: 46, filter: "drop-shadow(0 6px 8px rgba(0,0,0,.75))", transform: `scale(${click})`}} />
       <div style={{position: "absolute", left: cursorX - 18, top: cursorY - 18, width: 70, height: 70, borderRadius: 99, border: `3px solid ${accent}`, scale: interpolate(frame, [78, 96], [.25, 1.7], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}), opacity: (1 - glow) * glow}} />
     </div>
   </>;
@@ -251,6 +253,17 @@ export const PaymentCollision: React.FC<{
     </>}
     <div style={{position: "absolute", inset: 0, overflow: "hidden", background}}>
       <div style={{position: "absolute", inset: 0, background: "radial-gradient(circle at 50% 48%, rgba(255,255,255,.07), transparent 44%)"}} />
+      <div style={{
+        position: "absolute", left: "50%", top: "48%", width: 460, height: 460, borderRadius: "50%",
+        border: `3px solid ${STATUS}`,
+        opacity: interpolate(frame, [92, 96, 112], [0, 0.85, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}),
+        transform: `translate(-50%, -50%) scale(${interpolate(frame, [92, 112], [0.2, 1.35], {extrapolateLeft: "clamp", extrapolateRight: "clamp"})})`,
+      }} />
+      <Img src={staticFile("vectors/spark-flare.svg")} style={{
+        position: "absolute", left: "50%", top: "48%", width: 160, height: 160,
+        opacity: interpolate(frame, [92, 96, 108], [0, 1, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}),
+        transform: `translate(-50%, -50%) scale(${interpolate(frame, [92, 98, 108], [0.4, 1.3, 0.8], {extrapolateLeft: "clamp", extrapolateRight: "clamp"})})`,
+      }} />
       {logoCard(gopayAsset, gopayX, entrance(2), interpolate(frame, [94, 130], [-3, -28], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}), firstFail)}
       {logoCard(bcaAsset, bcaX, entrance(36), interpolate(frame, [94, 130], [3, 28], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}), secondFail)}
     </div>
@@ -311,7 +324,7 @@ export const PricingDashboard: React.FC<{
           })}
         </div>
       </div>
-      <div style={{position: "absolute", left: cursorX, top: cursorY, fontSize: 52, color: "#111", filter: "drop-shadow(0 3px 3px rgba(255,255,255,.8))", transform: `scale(${clickScale})`}}>↖</div>
+      <Img src={staticFile("vectors/cursor-apple.svg")} style={{position: "absolute", left: cursorX, top: cursorY, width: 48, height: 48, filter: "drop-shadow(0 4px 6px rgba(0,0,0,.45))", transform: `scale(${clickScale})`}} />
       <div style={{position: "absolute", left: cursorX - 16, top: cursorY - 16, width: 70, height: 70, borderRadius: 99, border: `3px solid ${LIME}`, transform: `scale(${.35 + clickGlow * 1.35})`, opacity: (1 - clickGlow) * clickGlow}} />
     </div>
   </>;
@@ -402,10 +415,17 @@ export const ExchangeRateChart: React.FC<{
       <div style={{position: "absolute", left: 130, top: 296, width: 1010, height: 270}}>
         {[0, 1, 2, 3].map((line) => <div key={line} style={{position: "absolute", left: 85, right: 45, top: 20 + line * 69, height: 1, background: "rgba(255,255,255,.14)"}}/>)}
         <svg width="1010" height="270" style={{position: "absolute", inset: 0}}>
-          <path d={`${path} L865 260 L90 260 Z`} fill="rgba(37,99,235,.13)" opacity={chartProgress}/>
-          <path d={path} fill="none" stroke={theme.accent.blue} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - chartProgress}/>
-          <circle cx="865" cy="72" r="13" fill={theme.primary} opacity={chartProgress} transform={`translate(0 0) scale(${dotPulse})`} style={{transformOrigin: "865px 72px"}}/>
+          <defs>
+            <linearGradient id="fx-rate-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={theme.accent.blue} stopOpacity="0.34" />
+              <stop offset="100%" stopColor={theme.accent.blue} stopOpacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path d={`${path} L865 260 L90 260 Z`} fill="url(#fx-rate-area)" opacity={chartProgress}/>
+          <path d={path} fill="none" stroke={theme.accent.blue} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - chartProgress} style={{filter: `drop-shadow(0 0 12px ${theme.accent.blue}88)`}}/>
+          <circle cx="865" cy="72" r="13" fill={theme.primary} opacity={chartProgress} transform={`translate(0 0) scale(${dotPulse})`} style={{transformOrigin: "865px 72px", filter: `drop-shadow(0 0 14px ${theme.primary})`}}/>
         </svg>
+        <Img src={staticFile("vectors/spark-flare.svg")} style={{position: "absolute", left: 865 - 24, top: 72 - 24, width: 48, height: 48, opacity: chartProgress > 0.9 ? 1 : 0, transform: `scale(${dotPulse})`}} />
         <div style={{position: "absolute", left: 55, top: 247, color: theme.text, opacity: .62, font: "14px JetBrains Mono"}}>2010</div><div style={{position: "absolute", left: 445, top: 247, color: theme.text, opacity: .62, font: "14px JetBrains Mono"}}>2018</div><div style={{position: "absolute", right: 42, top: 247, color: theme.text, opacity: .62, font: "14px JetBrains Mono"}}>SAAT INI</div>
       </div>
     </div>

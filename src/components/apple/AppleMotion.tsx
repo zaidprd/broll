@@ -745,7 +745,7 @@ const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[52, 53]} payoff={select} />
       <div style={{ position: "absolute", left: 74, top: 50, zIndex: 3 }}>
         <Eyebrow progress={iconIn} color={`${primary}cc`}>TAMPILAN · PENGATURAN</Eyebrow>
-        <div style={{ font: `400 55px ${fonts.classic}`, marginTop: 12, opacity: ui }}>{title}</div>
+        <div style={{ font: `600 54px/1.05 ${fonts.sans}`, letterSpacing: "-.03em", marginTop: 12, opacity: ui }}>{title}</div>
         <div style={{ font: `16px ${fonts.sans}`, color: "rgba(255,255,255,.5)", marginTop: 8, opacity: ui }}>{subtitle}</div>
       </div>
       <div style={{ position: "absolute", left: "50%", top: "63%", width: 900, height: 430, transform: `translate(-50%,-50%) scale(${.18 + expand * .82}) rotateX(${(1 - expand) * 12}deg) rotateY(${(1 - expand) * -15}deg)`, transformOrigin: "50% 50%", ...glass, borderRadius: 32, overflow: "hidden", opacity: iconIn, perspective: 1000 }}>

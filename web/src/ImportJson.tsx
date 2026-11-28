@@ -4,6 +4,7 @@ import aiPromptShort from "../../docs/AI-PROMPT-RINGKAS.md?raw";
 import { parseMotionProject } from "../../src/engine/MotionSchema";
 import { validateMotionProject } from "../../src/engine/MotionValidator";
 import { dedupeIds } from "./dedupeIds";
+import { parseLenient } from "./repairJson";
 import { VARIANT_LABEL } from "./presetLabels";
 
 const cleanPrompt = (text: string) => text.replace(/<!--[\s\S]*?-->\n?/g, "").trim();
@@ -18,29 +19,20 @@ const projectInstructions = (text: string) => {
 
 type Result = { ok: true; project: any; warnings: string[] } | { ok: false; errors: string[] };
 
-// Terima JSON mentah ataupun jawaban AI yang dibungkus ```json ... ```.
-function extractJson(text: string): string {
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = (fenced ? fenced[1] : text).trim();
-  const start = body.indexOf("{");
-  const end = body.lastIndexOf("}");
-  return start >= 0 && end > start ? body.slice(start, end + 1) : body;
-}
-
 export function validateProjectText(text: string): Result {
-  let data: unknown;
-  try {
-    data = JSON.parse(extractJson(text));
-  } catch (error: any) {
-    return { ok: false, errors: [`JSON tidak bisa dibaca: ${error.message}. Pastikan kutip, koma, dan kurung lengkap.`] };
+  const parsed = parseLenient(text);
+  if ("error" in parsed) {
+    return { ok: false, errors: [`JSON tidak bisa dibaca: ${parsed.error}. Pastikan kutip, koma, dan kurung lengkap.`] };
   }
+  const data = parsed.data;
+  const repairNotes = parsed.notes.length ? [`Teks dari AI dibersihkan otomatis: ${parsed.notes.join("; ")}`] : [];
   const fixedIds = dedupeIds(data);
   try {
     const project = parseMotionProject(data);
     const diagnostics = validateMotionProject(project);
     const errors = diagnostics.filter((d) => d.level === "error").map((d) => `${d.path}: ${d.message}`);
     if (errors.length) return { ok: false, errors };
-    const notes = fixedIds ? [`${fixedIds} ID yang kembar diperbaiki otomatis (diberi akhiran -2, -3, ...)`] : [];
+    const notes = [...repairNotes, ...(fixedIds ? [`${fixedIds} ID yang kembar diperbaiki otomatis (diberi akhiran -2, -3, ...)`] : [])];
     return { ok: true, project, warnings: [...notes, ...diagnostics.filter((d) => d.level === "warning").map((d) => `${d.path}: ${d.message}`)] };
   } catch (error: any) {
     const issues: any[] | undefined = error?.issues;

@@ -15,13 +15,13 @@ KERANGKA
 Ukuran: landscape 1280x720, portrait 1080x1920, square 1080x1080.
 
 KIND typography.mixed (teks gaya Apple, kata muncul satu per satu)
-props: {align:"left"|"center", padding:130, lines:[{gap,mt,indent,words:[{t,f,w,s,c,k,kc,x}]}], sfx:[{t:detik,n:nama,v:0-1}]}
+props: {align:"left"|"center", padding:130, fx:"rise"|"fade"|"drift", mode:"single"|"scroll" (opsional), settle:true (opsional), lines:[{gap,mt,indent,words:[{t,f,w,s,c,k,kc,x}]}], sfx:[{t:detik,n:nama,v:0-1}]}
 - t teks; f "sans"|"script"|"serif"; w berat 300-900; s ukuran px; c warna; k:true = kata kunci biru lalu memudar (kc warna); x = SFX saat kata muncul; mt boleh negatif (merapatkan baris).
 - Gaya bagus: 1 kata script kecil + 1 kata sans raksasa + 1 kata aksen biru #2997FF. Maks 8 kata per clip.
 Contoh props: {"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"ribu","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"dapat","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"apa?","f":"sans","w":500,"s":76,"c":"#F5F5F7","k":true,"kc":"#2997FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}],"fx":"rise","settle":true}
 
 KIND apple.motion (preset visual Liquid Glass). props: variant, title, subtitle, primary, value, secondaryValue, labels[], items[], icon, audioEnabled:true
-Katalog (nama di aplikasi → variant, durasi, field yang dipakai):
+Katalog (di aplikasi nama preset diawali "Apple · ", mis. "Apple · Hero Gelap"; → variant, durasi, field yang dipakai):
 - "Hero Gelap" → variant "dark-stage", 150 frame: title, subtitle, primary
 - "Hero Terang" → variant "light-stage", 150 frame: title, subtitle, primary
 - "Tombol Glass" → variant "glass-button", 120 frame: title, subtitle, value, primary
@@ -52,5 +52,7 @@ SFX (untuk n dan x): tick-a, tick-b, tick-c, tick-hi, type, pop-smooth, pop-slow
 
 WARNA APPLE: teks #F5F5F7, abu #86868B, biru #2997FF, hijau #30D158, oranye #FF9F0A, ungu #BF5AF2, teal #64D2FF. Latar teks #000000. Teks pendek, satu ide per clip.
 
-CARA KERJA: tiap pesan saya adalah permintaan baru. Contoh: "Teks: Hemat listrik 30%
-Preset: Apple · Aliran Data". Balas langsung dengan JSON.
+CARA KERJA: tiap pesan saya adalah permintaan baru dengan baris Teks (kata yang harus tampil), Preset (nama persis di aplikasi), dan opsional Format. Contoh pesan saya:
+Teks: Hemat listrik 30%
+Preset: Apple · Aliran Data
+Balas langsung dengan JSON, tanpa penjelasan.

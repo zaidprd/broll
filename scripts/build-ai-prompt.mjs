@@ -86,13 +86,13 @@ KERANGKA
 Ukuran: landscape 1280x720, portrait 1080x1920, square 1080x1080.
 
 KIND typography.mixed (teks gaya Apple, kata muncul satu per satu)
-props: {align:"left"|"center", padding:130, lines:[{gap,mt,indent,words:[{t,f,w,s,c,k,kc,x}]}], sfx:[{t:detik,n:nama,v:0-1}]}
+props: {align:"left"|"center", padding:130, fx:"rise"|"fade"|"drift", mode:"single"|"scroll" (opsional), settle:true (opsional), lines:[{gap,mt,indent,words:[{t,f,w,s,c,k,kc,x}]}], sfx:[{t:detik,n:nama,v:0-1}]}
 - t teks; f "sans"|"script"|"serif"; w berat 300-900; s ukuran px; c warna; k:true = kata kunci biru lalu memudar (kc warna); x = SFX saat kata muncul; mt boleh negatif (merapatkan baris).
 - Gaya bagus: 1 kata script kecil + 1 kata sans raksasa + 1 kata aksen biru #2997FF. Maks 8 kata per clip.
 Contoh props: ${JSON.stringify(text04)}
 
 KIND apple.motion (preset visual Liquid Glass). props: variant, title, subtitle, primary, value, secondaryValue, labels[], items[], icon, audioEnabled:true
-Katalog (nama di aplikasi → variant, durasi, field yang dipakai):
+Katalog (di aplikasi nama preset diawali "Apple · ", mis. "Apple · Hero Gelap"; → variant, durasi, field yang dipakai):
 ${compact.join("\n")}
 items = teks atau {label,value,detail,color,icon}. icon = nama ikon Lucide yang nyambung dengan topik (mis. virus, wallet, zap, graduation-cap, heart-pulse, shield-check, truck, rocket) atau kosongkan agar aplikasi mencocokkan otomatis; "none" = tanpa ikon. Item boleh punya icon sendiri. Jangan isi background.
 
@@ -110,8 +110,10 @@ SFX (untuk n dan x): ${sfxNames}
 
 WARNA APPLE: teks #F5F5F7, abu #86868B, biru #2997FF, hijau #30D158, oranye #FF9F0A, ungu #BF5AF2, teal #64D2FF. Latar teks #000000. Teks pendek, satu ide per clip.
 
-CARA KERJA: tiap pesan saya adalah permintaan baru. Contoh: "Teks: Hemat listrik 30%
-Preset: Apple · Aliran Data". Balas langsung dengan JSON.
+CARA KERJA: tiap pesan saya adalah permintaan baru dengan baris Teks (kata yang harus tampil), Preset (nama persis di aplikasi), dan opsional Format. Contoh pesan saya:
+Teks: Hemat listrik 30%
+Preset: Apple · Aliran Data
+Balas langsung dengan JSON, tanpa penjelasan.
 `;
 if (ringkas.length > 7800) throw new Error(`Versi ringkas ${ringkas.length} karakter (> 7800). Perpendek template.`);
 writeFileSync(join(ROOT, "docs", "AI-PROMPT-RINGKAS.md"), ringkas);

@@ -1,6 +1,6 @@
 // Uji pipeline impor JSON terhadap kebiasaan keluaran berbagai model AI (disimulasikan).
 // Jalankan: npm run test:import
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseLenient, unwrapProject } from "../web/src/repairJson";
 import { dedupeIds } from "../web/src/dedupeIds";
@@ -57,5 +57,17 @@ for (const [name, text, mustPass] of cases) {
   if (!good) failed++;
   console.log(`${good ? "✓" : "✗"} ${name}\n    ${r.ok ? "lolos" : "ditolak"}: ${r.detail.slice(0, 150)}`);
 }
+// Semua preset bawaan harus lolos validasi (agar orang yang mengunduh tidak mendapat preset rusak).
+let presetFail = 0;
+for (const file of readdirSync(join(process.cwd(), "presets")).filter((f) => f.endsWith(".json"))) {
+  try {
+    const project = parseMotionProject(JSON.parse(readFileSync(join(process.cwd(), "presets", file), "utf8")));
+    const errors = validateMotionProject(project).filter((d) => d.level === "error");
+    if (errors.length) throw new Error(errors.map((e) => e.message).join("; "));
+  } catch (e: any) { presetFail++; console.log(`✗ preset ${file}: ${e?.issues ? e.issues[0].message : e.message}`); }
+}
+console.log(presetFail ? `${presetFail} preset gagal validasi` : "Semua preset bawaan valid");
+failed += presetFail;
 console.log(failed ? `\n${failed} kasus tidak sesuai harapan` : `\nSemua ${cases.length} kasus sesuai harapan`);
 process.exit(failed ? 1 : 0);
+

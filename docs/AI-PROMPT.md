@@ -68,6 +68,8 @@ Kata ditumpuk per baris dengan font, ukuran, dan warna berbeda. Kata muncul satu
 - Tiap kata: `t` teks, `f` font: `"sans"` (Inter) | `"script"` (Great Vibes, miring kaligrafi) | `"serif"` (Playfair Display). `w` berat (300–900, hanya untuk sans/serif), `s` ukuran px, `c` warna, `o` opacity 0–1.
 - Kata kunci: `"k": true` (+ opsional `"kc": "#2997FF"`) → kata berwarna biru lalu memudar ke warna dasar. Dipakai untuk satu kata penting di akhir kalimat.
 - Gaya yang bagus: satu kata `script` kecil + satu kata `sans` raksasa + satu kata aksen biru `#2997FF`. Maksimal 1–2 kata script. Hindari lebih dari 8 kata per clip.
+- Animasi masuk (field `fx` di `props`, SAMA untuk seluruh clip; ikuti nilai yang tertulis pada nama preset di KATALOG): `"rise"` (naik+blur, gaya Apple-Ion), `"fade"` (hanya memudar), `"drift"` (naik pelan + blur sebanding ukuran huruf), `"pop"`, `"slide"`, `"mask"`. `"settle": true` = blok teks mengecil pelan di awal (khusus Text 04).
+- Mode (`mode` di `props`): `"single"` = satu kata tampil sendirian lalu diganti kata berikutnya (Text 05); `"scroll"` = satu baris bergulir dengan kata biru lalu putih (Text 06). Tanpa `mode` = kata menumpuk per baris.
 - SFX per kata: `"x": "<nama sfx>"` (suara saat kata itu muncul). SFX tingkat clip: `"sfx": [ {"t": detik, "n": "<nama sfx>", "v": volume 0–1} ]`. Isi `"sfx": false` untuk membisukan.
 
 # KOMPONEN 2 — `apple.motion` (preset visual bergaya Apple / Liquid Glass)

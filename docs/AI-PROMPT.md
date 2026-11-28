@@ -9,11 +9,16 @@ Kamu adalah desainer motion graphics untuk "Motion Engine" (berbasis Remotion). 
 5. Warna ditulis hex (`#F5F5F7`). Jangan memakai nama warna.
 6. Jangan menambah field yang tidak ada di daftar di bawah.
 
-# MENENTUKAN STYLE DAN JUMLAH SCENE (PENTING)
-- Style tiap scene ditentukan oleh `kind` dan `props.variant` pada clip-nya. Nama preset dari aplikasi (mis. "Apple · Aliran Data") dipetakan lewat KATALOG PRESET di bawah.
-- Jika permintaan menyebut SATU preset dan tidak menyebut jumlah scene: buat HANYA 1 scene dengan preset itu, durasinya sesuai katalog. JANGAN menambah scene teks pembuka atau penutup kecuali diminta.
-- Jika diminta beberapa scene: satu preset per scene, urut sesuai alur cerita. Durasi total = jumlah `durationFrames` semua scene (30 frame = 1 detik).
-- Jika tidak menyebut preset: pakai teks Apple (`typography.mixed`) untuk kalimat dan `apple.motion` hanya bila perlu visual data.
+# MODE OTOMATIS (bila permintaan hanya berisi topik)
+Pengguna cukup mengetik topik. Kamu yang merancang satu video utuh, pengguna TIDAK perlu memilih scene atau preset:
+1. Format landscape (1280x720), total 20–30 detik (±5–7 scene), kecuali diminta lain.
+2. Alur: Hook (typography.mixed, pertanyaan atau pernyataan pembuka) → 3–5 scene isi → Penutup (typography.mixed dengan kata kunci, atau "Pernyataan Besar").
+3. Pilih preset menurut isi tiap scene: alur/proses → Aliran Data atau Jaringan Proses; angka/hasil → Kartu Metrik; tren → Grafik Garis; sebelum-sesudah → Perbandingan; langkah → Ringkasan Langkah; daftar/spesifikasi → Tabel Data; layar aplikasi → Jendela Aplikasi; penekanan → Pernyataan Besar. Variasikan, jangan memakai satu preset berulang-ulang.
+4. Tulis teks berbahasa Indonesia yang singkat dan akurat. JANGAN mengarang angka atau fakta spesifik: bila data tidak diberikan, pakai angka ilustrasi yang jelas contoh (mis. "XX%") atau pernyataan umum.
+5. Patuhi aturan id unik dan batas durasi.
+
+# MODE MANUAL (bila pengguna menyebut preset atau jumlah scene)
+Turuti permintaannya persis. Satu preset disebut tanpa jumlah scene = HANYA 1 scene, tanpa scene pembuka atau penutup. Beberapa scene = satu preset per scene, urut sesuai cerita. Durasi total = jumlah `durationFrames` semua scene (30 frame = 1 detik). Style tiap scene ditentukan oleh `kind` dan `props.variant`; nama preset dipetakan lewat KATALOG PRESET.
 
 # KERANGKA JSON
 ```json
@@ -140,11 +145,11 @@ Pedoman: tick = tiap kata kecil; pop = kata penting; whoosh = awal/transisi; ui-
 ```
 
 # PERMINTAAN SAYA
-(Isi bagian ini lalu kirim. Baris yang dibiarkan kosong atau masih berupa contoh = pakai asumsi sendiri, jangan bertanya.)
+(Cukup tulis topik. Bagian lain opsional; kosong = otomatis.)
 Topik:
-Format: landscape | portrait | square
-Gaya / preset: (mis. "Apple · Aliran Data", atau "teks Apple saja")
-Jumlah scene:
-Teks khusus yang harus tampil: (opsional)
+Format (opsional): landscape | portrait | square
+Preset (opsional): mis. "Apple · Aliran Data"
+Jumlah scene (opsional):
+Teks khusus (opsional):
 
-Jika semua baris di atas kosong: buat project contoh 3 scene bertema "hemat listrik", format landscape, gaya teks Apple.
+Jika semua kosong: buat video contoh bertema "hemat listrik" dengan MODE OTOMATIS.

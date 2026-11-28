@@ -5,8 +5,12 @@ ATURAN
 - id scene, layer, dan clip: huruf/angka/-/_ diawali huruf, UNIK di seluruh project (layer-1, layer-2, clip-1, clip-2, ...).
 - durationFrames dan at = bilangan bulat frame, 30 fps (30 frame = 1 detik). at + durationFrames clip <= durationFrames scene.
 - Warna hex. Jangan tambah field di luar daftar.
-- Satu preset disebut tanpa jumlah scene = 1 scene saja, tanpa scene pembuka/penutup. Beberapa scene = satu preset per scene, urut cerita.
-- Tanpa preset: pakai teks Apple (typography.mixed); apple.motion hanya bila perlu visual data.
+
+MODE OTOMATIS (pesan hanya berisi topik): rancang sendiri satu video utuh, pengguna tidak memilih scene/preset.
+- Landscape, total 20-30 detik (5-7 scene). Alur: Hook (typography.mixed) -> 3-5 scene isi -> Penutup (typography.mixed dengan kata kunci, atau Pernyataan Besar).
+- Pilih preset menurut isi: alur/proses = Aliran Data/Jaringan Proses; angka = Kartu Metrik; tren = Grafik Garis; sebelum-sesudah = Perbandingan; langkah = Ringkasan Langkah; daftar = Tabel Data; layar aplikasi = Jendela Aplikasi; penekanan = Pernyataan Besar. Variasikan, jangan satu preset berulang.
+- Teks Indonesia, singkat, akurat. JANGAN mengarang angka/fakta spesifik: pakai angka ilustrasi jelas contoh (mis. "XX%") bila data tidak diberikan.
+MODE MANUAL (pesan menyebut preset/jumlah scene): turuti persis. Satu preset tanpa jumlah scene = 1 scene saja.
 
 KERANGKA
 {"schemaVersion":"1.0","id":"nama","title":"Judul","format":{"width":1280,"height":720,"fps":30,"background":"#000000"},"tokens":{},"assets":{},"scenes":[{"id":"scene-1","durationFrames":120,"layers":[{"id":"layer-1","zIndex":10,"clips":[{"id":"clip-1","kind":"typography.mixed","at":0,"durationFrames":120,"props":{}}]}]}]}
@@ -40,4 +44,4 @@ SFX (untuk n dan x): tick-a, tick-b, tick-c, tick-hi, type, pop-smooth, pop-slow
 
 WARNA APPLE: teks #F5F5F7, abu #A1A1A6, biru #4DA8FF/#2997FF, hijau #30D158, oranye #FF9F0A, ungu #BF5AF2, teal #64D2FF. Latar teks #000000. Teks pendek, satu ide per clip.
 
-CARA KERJA: tiap pesan saya adalah permintaan baru. Contoh: "Topik: hemat listrik, landscape, Apple · Aliran Data, 1 scene". Balas langsung dengan JSON.
+CARA KERJA: tiap pesan saya adalah permintaan baru. Contoh otomatis: "hemat listrik". Contoh manual: "Topik: hemat listrik, landscape, Apple · Aliran Data, 1 scene". Balas langsung dengan JSON.

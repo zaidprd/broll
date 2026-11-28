@@ -144,7 +144,7 @@ Kata ditumpuk per baris dengan font, ukuran, dan warna berbeda. Kata muncul satu
     { "words": [ { "t": "What you", "f": "script", "s": 98, "c": "#F5F5F7", "x": "tick-a" } ] },
     { "mt": -14, "gap": 14, "words": [
         { "t": "don’t", "f": "sans", "w": 500, "s": 190, "c": "#F5F5F7", "x": "tick-c" },
-        { "t": "realize", "f": "sans", "w": 700, "s": 104, "c": "#4DA8FF", "x": "pop-smooth" } ] }
+        { "t": "realize", "f": "sans", "w": 700, "s": 104, "c": "#2997FF", "x": "pop-smooth" } ] }
   ],
   "sfx": [ { "t": 0.13, "n": "whoosh-epic", "v": 0.5 } ]
 }
@@ -152,8 +152,8 @@ Kata ditumpuk per baris dengan font, ukuran, dan warna berbeda. Kata muncul satu
 - `align`: `"left"` atau `"center"`. `padding`: jarak kiri-kanan (px).
 - Tiap baris: `words` (wajib), `gap` (jarak antar kata, px), `mt` (jarak atas, boleh negatif untuk merapatkan), `indent` (geser kanan).
 - Tiap kata: `t` teks, `f` font: `"sans"` (Inter) | `"script"` (Great Vibes, miring kaligrafi) | `"serif"` (Playfair Display). `w` berat (300–900, hanya untuk sans/serif), `s` ukuran px, `c` warna, `o` opacity 0–1.
-- Kata kunci: `"k": true` (+ opsional `"kc": "#4DA8FF"`) → kata berwarna biru lalu memudar ke warna dasar. Dipakai untuk satu kata penting di akhir kalimat.
-- Gaya yang bagus: satu kata `script` kecil + satu kata `sans` raksasa + satu kata aksen biru `#4DA8FF`. Maksimal 1–2 kata script. Hindari lebih dari 8 kata per clip.
+- Kata kunci: `"k": true` (+ opsional `"kc": "#2997FF"`) → kata berwarna biru lalu memudar ke warna dasar. Dipakai untuk satu kata penting di akhir kalimat.
+- Gaya yang bagus: satu kata `script` kecil + satu kata `sans` raksasa + satu kata aksen biru `#2997FF`. Maksimal 1–2 kata script. Hindari lebih dari 8 kata per clip.
 - SFX per kata: `"x": "<nama sfx>"` (suara saat kata itu muncul). SFX tingkat clip: `"sfx": [ {"t": detik, "n": "<nama sfx>", "v": volume 0–1} ]`. Isi `"sfx": false` untuk membisukan.
 
 # KOMPONEN 2 — `apple.motion` (preset visual bergaya Apple / Liquid Glass)
@@ -222,13 +222,13 @@ tick-a, tick-b, tick-c, tick-hi, type, pop-smooth, pop-slow, pop-open, ui-button
 Pedoman: tick = tiap kata kecil; pop = kata penting; whoosh = awal/transisi; ui-button/ui-click = momen klik; riser = menaik sebelum angka muncul; data-collect = hasil data.
 
 # GAYA APPLE (ikuti agar hasilnya konsisten)
-- Warna: teks `#F5F5F7`, abu `#A1A1A6`, aksen biru `#4DA8FF` atau `#2997FF`; hijau `#30D158`, oranye `#FF9F0A`, ungu `#BF5AF2`, teal `#64D2FF` secukupnya. Latar teks: `#000000`.
+- Warna: teks `#F5F5F7`, abu `#A1A1A6`, aksen biru `#2997FF` atau `#2997FF`; hijau `#30D158`, oranye `#FF9F0A`, ungu `#BF5AF2`, teal `#64D2FF` secukupnya. Latar teks: `#000000`.
 - Teks pendek, tegas, satu ide per clip. Ukuran besar untuk kata terpenting.
 - Jangan menumpuk banyak efek. Satu kata aksen, satu momen SFX utama.
 
 # CONTOH LENGKAP (Apple kata kunci)
 ```json
-{"schemaVersion":"1.0","id":"apple-keyword","title":"Apple Kata Kunci","format":{"width":1280,"height":720,"fps":30,"background":"#000000"},"tokens":{"colors":{},"fonts":{},"spacing":{}},"assets":{},"scenes":[{"id":"scene-1","durationFrames":120,"layers":[{"id":"layer-1","zIndex":10,"clips":[{"id":"clip-1","kind":"typography.mixed","at":0,"durationFrames":120,"props":{"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","s":76,"w":500,"c":"#F5F5F7"},{"t":"ribu","s":76,"w":500,"c":"#F5F5F7"},{"t":"dapat","s":76,"w":500,"c":"#F5F5F7"},{"t":"apa?","s":76,"w":500,"c":"#F5F5F7","k":true,"kc":"#4DA8FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1.0,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}]}}]}]}]}
+{"schemaVersion":"1.0","id":"apple-keyword","title":"Apple Kata Kunci","format":{"width":1280,"height":720,"fps":30,"background":"#000000"},"tokens":{"colors":{},"fonts":{},"spacing":{}},"assets":{},"scenes":[{"id":"scene-1","durationFrames":120,"layers":[{"id":"layer-1","zIndex":10,"clips":[{"id":"clip-1","kind":"typography.mixed","at":0,"durationFrames":120,"props":{"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","s":76,"w":500,"c":"#F5F5F7"},{"t":"ribu","s":76,"w":500,"c":"#F5F5F7"},{"t":"dapat","s":76,"w":500,"c":"#F5F5F7"},{"t":"apa?","s":76,"w":500,"c":"#F5F5F7","k":true,"kc":"#2997FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1.0,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}]}}]}]}]}
 ```
 
 # PERMINTAAN SAYA

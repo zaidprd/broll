@@ -54,7 +54,7 @@ const variantIcon: Record<AppleMotionVariant, LucideIconName> = {
 // Cue sheet SFX per preset — waktu (pecahan durasi) mengikuti momen animasinya masing-masing.
 // Sampel dari pack SFX-pilihan (public/sfx). Nama dan durasi sampel: src/sfx/library.tsx.
 const CUES: Record<string, SfxCue[]> = {
-  [AppleMotionVariant.DarkStage]: [{ t: .03, n: "whoosh-smooth", v: .4 }, { t: .38, n: "gear-soft", v: .35 }, { t: .52, n: "ui-open", v: .45 }, { t: .58, n: "pop-smooth", v: .4 }],
+  [AppleMotionVariant.DarkStage]: [{ t: .03, n: "whoosh-smooth", v: .4 }, { t: .32, n: "gear-soft", v: .35 }, { t: .47, n: "ui-open", v: .45 }, { t: .53, n: "pop-smooth", v: .4 }],
   [AppleMotionVariant.LightStage]: [{ t: .03, n: "whoosh-butter", v: .3 }, { t: .2, n: "pop-slow", v: .35 }, { t: .34, n: "pop-smooth", v: .3 }, { t: .5, n: "ui-enter", v: .35 }],
   [AppleMotionVariant.GlassButton]: [{ t: .03, n: "whoosh-fast", v: .3 }, { t: .49, n: "ui-button", v: .9 }, { t: .55, n: "pop-smooth", v: .35 }],
   [AppleMotionVariant.Toggle]: [{ t: .03, n: "whoosh-fast", v: .25 }, { t: .46, n: "ui-click", v: .7 }, { t: .56, n: "tick-hi", v: .5 }],
@@ -163,7 +163,7 @@ const tint = (color: string, amount = 0.55): string => {
 };
 
 const Eyebrow: React.FC<{ children: ReactNode; color?: string; progress?: number }> = ({ children, color = "rgba(255,255,255,.52)", progress = 1 }) => (
-  <div style={{ font: `700 12px ${fonts.mono}`, letterSpacing: ".16em", textTransform: "uppercase", color: tint(color), opacity: progress, transform: `translateY(${(1 - progress) * 10}px)` }}>
+  <div style={{ font: `600 13px ${fonts.sans}`, letterSpacing: ".1em", textTransform: "uppercase", color: tint(color), opacity: progress, transform: `translateY(${(1 - progress) * 10}px)` }}>
     {children}
   </div>
 );
@@ -192,13 +192,13 @@ const IconBox: React.FC<{ icon?: LucideIconName; primary: string; size?: number;
   icon ? <div style={{ display: "grid", placeItems: "center", opacity: progress, transform: `scale(${.72 + progress * .28}) rotate(${rotate}deg)`, ...style }}><LucideIcon name={icon} size={size} color={primary} /></div> : null;
 
 const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, primary, frame, duration, icon, transparent }) => {
-  const silhouette = at(frame, duration, .03, .16);
-  const edge = at(frame, duration, .1, .28);
-  const titleIn = at(frame, duration, .17, .35);
-  const sub = at(frame, duration, .3, .46);
-  const pins = at(frame, duration, .36, .55, mechanicalEase);
-  const activate = at(frame, duration, .52, .64, tactileEase);
-  const settle = at(frame, duration, .64, .78);
+  const silhouette = at(frame, duration, .02, .18);
+  const edge = at(frame, duration, .08, .26);
+  const titleIn = at(frame, duration, .05, .24);
+  const sub = at(frame, duration, .16, .34);
+  const pins = at(frame, duration, .3, .48, mechanicalEase);
+  const activate = at(frame, duration, .46, .6, tactileEase);
+  const settle = at(frame, duration, .14, .46);
   const scan = mix(-30, 125, edge);
   const flareOp = Math.sin(activate * Math.PI) * .72;
 
@@ -209,9 +209,9 @@ const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; f
         <Eyebrow progress={titleIn} color={`${primary}dd`}>SISTEM · AKTIVASI</Eyebrow>
         <MaskLine progress={titleIn} style={{ marginTop: 18, font: `600 72px/.97 ${fonts.sans}`, letterSpacing: "-.035em" }}>{title}</MaskLine>
         <div style={{ font: `21px/1.5 ${fonts.sans}`, color: "rgba(255,255,255,.58)", maxWidth: 510, marginTop: 24, opacity: sub, transform: `translateY(${(1 - sub) * 16}px)` }}>{subtitle}</div>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginTop: 30, padding: "9px 16px", borderRadius: 999, ...glass, opacity: sub, transform: `translateY(${(1 - sub) * 10}px)` }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginTop: 30, padding: "10px 18px", borderRadius: 999, ...glass, background: "rgba(255,255,255,.1)", opacity: sub, transform: `translateY(${(1 - sub) * 10}px)` }}>
           <span style={{ width: 8, height: 8, borderRadius: "50%", background: activate > .4 ? primary : "rgba(255,255,255,.4)", boxShadow: activate > .4 ? `0 0 12px ${primary}` : "none" }} />
-          <span style={{ font: `700 11px ${fonts.mono}`, letterSpacing: ".14em", color: activate > .5 ? primary : "rgba(255,255,255,.6)" }}>
+          <span style={{ font: `600 13px ${fonts.sans}`, letterSpacing: ".06em", color: activate > .5 ? tint(primary, .45) : "rgba(255,255,255,.78)" }}>
             {activate > .55 ? "INTI PROSESOR · AKTIF" : "INISIALISASI · SIAP"}
           </span>
         </div>
@@ -223,7 +223,7 @@ const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; f
           src={staticFile("vectors/hud-reticle.svg")}
           style={{
             position: "absolute", inset: -42, width: 444, height: 444,
-            opacity: edge * (.45 + activate * .35),
+            opacity: edge * (.2 + activate * .22),
             transform: `rotate(${-frame * 0.25}deg) scale(${.92 + settle * .08})`,
             pointerEvents: "none",
           }}

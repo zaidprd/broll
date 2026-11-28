@@ -18,7 +18,7 @@ KIND typography.mixed (teks gaya Apple, kata muncul satu per satu)
 props: {align:"left"|"center", padding:130, lines:[{gap,mt,indent,words:[{t,f,w,s,c,k,kc,x}]}], sfx:[{t:detik,n:nama,v:0-1}]}
 - t teks; f "sans"|"script"|"serif"; w berat 300-900; s ukuran px; c warna; k:true = kata kunci biru lalu memudar (kc warna); x = SFX saat kata muncul; mt boleh negatif (merapatkan baris).
 - Gaya bagus: 1 kata script kecil + 1 kata sans raksasa + 1 kata aksen biru #2997FF. Maks 8 kata per clip.
-Contoh props: {"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"ribu","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"dapat","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"apa?","f":"sans","w":500,"s":76,"c":"#F5F5F7","k":true,"kc":"#2997FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}],"fx":"rise"}
+Contoh props: {"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"ribu","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"dapat","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"apa?","f":"sans","w":500,"s":76,"c":"#F5F5F7","k":true,"kc":"#2997FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}],"fx":"rise","settle":true}
 
 KIND apple.motion (preset visual Liquid Glass). props: variant, title, subtitle, primary, value, secondaryValue, labels[], items[], icon, audioEnabled:true
 Katalog (nama di aplikasi → variant, durasi, field yang dipakai):
@@ -40,12 +40,12 @@ items = teks atau {label,value,detail,color}. icon: activity, chart-no-axes-comb
 
 KIND apple.iconFootage ("Apple · Ikon Animasi", 150 frame): props {icon, motion:"orbit", title, subtitle, primary, iconSize:150, audioEnabled:true}.
 NAMA PRESET TEKS (kind typography.mixed; props lines[{words[{t,f,w,s,c,k,kc}],gap,mt,indent}], align, fx, mode). Tiap preset punya ANIMASI sendiri, jadi isi fx/mode persis seperti ini:
-- "Text 01 — Italic Classic": fx "rise"; baris 1 script kecil (s~98); baris 2 sans w500 besar (s~190) + satu kata sans w700 biru (s~104).
-- "Text 02 — Italic Mix": fx "mask"; baris 1 script kecil + sans w700 kecil; baris 2 sans w700 besar (s~164) + sans kecil; baris 3 serif w700 biru (s~120, indent 96).
-- "Text 03 — Mixed Script": fx "pop"; baris 1 kalimat sans w400 kecil (s~48) + satu kata script besar (s~176); baris 2 sans w700 besar abu (s~150) + sans kecil.
-- "Text 04 — Apple Kata Kunci": fx "rise"; satu baris sans w500 (s~76), kata terakhir k:true biru.
-- "Text 05 — Kata Tunggal": mode "single", fx "pop", align "center"; satu kata tampil sendirian lalu diganti kata berikutnya (semua kata di satu baris, sans w600 s~150, kata terakhir k:true biru), 96 frame.
-- "Text 06 — Scroll Baris": mode "scroll", fx "slide"; satu baris panjang bergulir dari kanan ke kiri (sans w500 s~96, kata pertama k:true biru), 105 frame.
+- "Text 01 — Italic Classic": fx "fade"; baris 1 script kecil (s~98); baris 2 sans w500 besar (s~190) + satu kata sans w700 biru (s~104).
+- "Text 02 — Italic Mix": fx "drift"; baris 1 script kecil + sans w700 kecil; baris 2 sans w700 besar (s~164) + sans kecil; baris 3 serif w700 biru (s~120, indent 96).
+- "Text 03 — Mixed Script": fx "drift"; baris 1 kalimat sans w400 kecil (s~48) + satu kata script besar (s~176); baris 2 sans w700 besar abu (s~150) + sans kecil.
+- "Text 04 — Apple Kata Kunci": fx "rise", settle true; satu baris sans w500 (s~76), kata terakhir k:true biru.
+- "Text 05 — Kata Tunggal": mode "single", align "center" (tanpa fx); satu kata tampil sendirian lalu diganti kata berikutnya (semua kata di satu baris, sans w600 s~150, kata terakhir k:true biru), 96 frame.
+- "Text 06 — Scroll Baris": mode "scroll" (tanpa fx); satu baris panjang bergulir dari kanan ke kiri (sans w500 s~96, kata pertama k:true biru), 105 frame.
 "Teks Apple saja" = pakai Text 01-06 yang paling cocok dengan isinya.
 
 SFX (untuk n dan x): tick-a, tick-b, tick-c, tick-hi, type, pop-smooth, pop-slow, pop-open, ui-button, ui-click, ui-open, ui-enter, ui-premium, whoosh-epic, whoosh-fast, whoosh-simple, whoosh-smooth, whoosh-butter, whoosh-deep, whoosh-data, riser-short, riser-smooth, data-collect, data-cine, gear-soft, gear-mid, gear-premium

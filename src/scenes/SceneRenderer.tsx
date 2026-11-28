@@ -56,8 +56,8 @@ function renderClip(clip: CompiledClip, job: MotionRenderJob): React.ReactNode {
     case "infographic.preset": return <InfographicPreset {...propsOf<Parameters<typeof InfographicPreset>[0]>(clip)} />;
     case "ui.paymentWarning": return <PaymentWarning {...propsOf<Parameters<typeof PaymentWarning>[0]>(clip)} />;
         case "ui.gpuHero": return <GpuHero {...propsOf<Parameters<typeof GpuHero>[0]>(clip)} />;
-            case "apple.motion": { const p = propsOf<Parameters<typeof AppleMotion>[0]>(clip); return <AppleMotion {...p} audioEnabled={job.audio.sfxEnabled && p.audioEnabled !== false} sfxVolume={job.audio.sfxVolume / 0.7} />; }
-                case "apple.iconFootage": { const p = propsOf<Parameters<typeof LucideIconFootage>[0]>(clip); return <LucideIconFootage {...p} audioEnabled={job.audio.sfxEnabled && p.audioEnabled !== false} />; }
+            case "apple.motion": { const p = propsOf<Parameters<typeof AppleMotion>[0]>(clip); return <AppleMotion {...p} clipDuration={clip.durationFrames} audioEnabled={job.audio.sfxEnabled && p.audioEnabled !== false} sfxVolume={job.audio.sfxVolume / 0.7} />; }
+                case "apple.iconFootage": { const p = propsOf<Parameters<typeof LucideIconFootage>[0]>(clip); return <LucideIconFootage {...p} clipDuration={clip.durationFrames} audioEnabled={job.audio.sfxEnabled && p.audioEnabled !== false} />; }
     case "chart.exchangeRate": return <ExchangeRateChart {...propsOf<Parameters<typeof ExchangeRateChart>[0]>(clip)} />;
     case "workflow.flow": return <WorkflowFlow {...propsOf<Parameters<typeof WorkflowFlow>[0]>(clip)} enter={clip.enter} />;
     case "chart.metric": return <BigNumber {...propsOf<Parameters<typeof BigNumber>[0]>(clip)} enter={clip.enter} />;

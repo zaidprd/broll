@@ -14,7 +14,7 @@ export type LucideIconFootageProps = {
   primary?: string;
   background?: string;
   iconSize?: number;
-  audioEnabled?: boolean;
+  audioEnabled?: boolean; clipDuration?: number;
 };
 
 const clamp = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
@@ -29,10 +29,11 @@ export const LucideIconFootage: React.FC<LucideIconFootageProps> = ({
   background = "#000000",
   iconSize = 150,
   audioEnabled = true,
+  clipDuration,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames, width, height } = useVideoConfig();
-  const duration = Math.max(1, durationInFrames);
+  const duration = Math.max(1, clipDuration ?? durationInFrames);
   const isTransparent = background === "transparent";
 
   const enter = interpolate(frame, [0, duration * .24], [0, 1], { ...clamp, easing: ease });

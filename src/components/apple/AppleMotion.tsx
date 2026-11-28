@@ -15,7 +15,7 @@ export interface AppleMotionItem { label: string; value?: string | number; detai
 export interface AppleMotionProps {
   variant: AppleMotionVariant; title?: string; subtitle?: string; primary?: string; background?: string;
   value?: string | number; secondaryValue?: string | number; labels?: string[];
-  items?: Array<AppleMotionItem | string>; icon?: LucideIconName | "none"; audioEnabled?: boolean; sfxVolume?: number;
+  items?: Array<AppleMotionItem | string>; icon?: LucideIconName | "none"; audioEnabled?: boolean; sfxVolume?: number; /** Durasi clip (frame). Dipakai untuk timing animasi/SFX; bila kosong memakai durasi komposisi. */ clipDuration?: number;
 }
 
 const DARK = "#000000";
@@ -153,8 +153,17 @@ const GlassSheen: React.FC<{ progress: number; opacity?: number }> = ({ progress
   );
 };
 
+// Aksen diterangkan 55% ke putih agar teks kecil tetap terbaca di atas wallpaper gradien dan kaca.
+const tint = (color: string, amount = 0.55): string => {
+  const m = /^#([0-9a-f]{6})/i.exec(color);
+  if (!m) return color;
+  const n = parseInt(m[1], 16);
+  const mixc = (c: number) => Math.round(c + (255 - c) * amount);
+  return `rgb(${mixc((n >> 16) & 255)},${mixc((n >> 8) & 255)},${mixc(n & 255)})`;
+};
+
 const Eyebrow: React.FC<{ children: ReactNode; color?: string; progress?: number }> = ({ children, color = "rgba(255,255,255,.52)", progress = 1 }) => (
-  <div style={{ font: `700 12px ${fonts.mono}`, letterSpacing: ".16em", textTransform: "uppercase", color, opacity: progress, transform: `translateY(${(1 - progress) * 10}px)` }}>
+  <div style={{ font: `700 12px ${fonts.mono}`, letterSpacing: ".16em", textTransform: "uppercase", color: tint(color), opacity: progress, transform: `translateY(${(1 - progress) * 10}px)` }}>
     {children}
   </div>
 );
@@ -281,10 +290,10 @@ const LightStage: React.FC<{ title: string; subtitle?: string; primary: string; 
       <LightField light primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[68, 46]} payoff={lock} />
       <div style={{ position: "absolute", left: 82, top: 82, width: 575, zIndex: 2 }}>
         <Eyebrow color="#6e6e73" progress={label}>EDISI PRODUK · 02</Eyebrow>
-        <MaskLine progress={type} style={{ font: `400 78px/.93 ${fonts.classic}`, color: transparent ? "#FFFFFF" : "#18181a", marginTop: 24, letterSpacing: "-.035em" }}>
+        <MaskLine progress={type} style={{ font: `600 78px/1 ${fonts.sans}`, color: transparent ? "#FFFFFF" : "#1d1d1f", marginTop: 24, letterSpacing: "-.035em" }}>
           {title.split(" ").slice(0, -2).join(" ") || title}
         </MaskLine>
-        <MaskLine progress={italic} style={{ font: `700 70px/.98 ${fonts.playfair}`, color: primary, marginTop: 4 }}>
+        <MaskLine progress={italic} style={{ font: `700 78px/1 ${fonts.sans}`, color: primary, marginTop: 2, letterSpacing: "-.035em" }}>
           {title.split(" ").slice(-2).join(" ")}
         </MaskLine>
         <div style={{ width: 56, height: 2.5, background: primary, marginTop: 28, transform: `scaleX(${sub})`, transformOrigin: "left" }} />
@@ -546,8 +555,8 @@ const LineChart: React.FC<{ title: string; subtitle?: string; value: string | nu
           <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
             <IconBox icon={icon} primary={primary} size={30} progress={iconIn} style={{ width: 44, height: 44, borderRadius: 15, background: `${primary}18`, border: `1px solid ${primary}38` }} />
             <b style={{ font: `700 20px ${fonts.mono}`, letterSpacing: ".04em" }}>{value}</b>
+            <span style={{ font: `700 13px ${fonts.mono}`, color: tint(primary), opacity: callout, padding: "6px 12px", borderRadius: 99, background: `${primary}16`, border: `1px solid ${primary}40` }}>PERTUMBUHAN +24,8%</span>
           </div>
-          <span style={{ font: `700 13px ${fonts.mono}`, color: primary, opacity: callout, padding: "6px 12px", borderRadius: 99, background: `${primary}16`, border: `1px solid ${primary}40` }}>PERTUMBUHAN +24,8%</span>
         </div>
         <svg viewBox="0 0 800 270" style={{ width: "100%", height: 270, overflow: "visible", marginTop: 5 }}>
           <defs>
@@ -713,7 +722,7 @@ const Table: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem
               }}>
                 <b>{item.label}</b>
                 <span style={{ color: "rgba(255,255,255,.68)" }}>{item.value ?? `${88 - i * 7}%`}</span>
-                <span style={{ display: "flex", gap: 9, alignItems: "center", color: checked ? item.color ?? primary : "rgba(255,255,255,.35)" }}>
+                <span style={{ display: "flex", gap: 9, alignItems: "center", color: checked ? tint(item.color ?? primary, 0.6) : "rgba(255,255,255,.5)" }}>
                   <span style={{ width: 17, height: 17, borderRadius: 5, border: `1px solid ${checked ? item.color ?? primary : "rgba(255,255,255,.22)"}`, background: checked > .55 ? `${item.color ?? primary}22` : "transparent", display: "grid", placeItems: "center", fontSize: 11, transform: `scale(${.8 + checked * .2})` }}>
                     {checked > .55 ? "✓" : ""}
                   </span>
@@ -851,7 +860,7 @@ const BigStatement: React.FC<{ title: string; subtitle?: string; primary: string
       <Img src={staticFile("fx/anamorphic-flare.png")} style={{ position: "absolute", left: "50%", top: "48%", width: 1200, height: 220, transform: `translate(-50%,-50%) scaleX(${.5 + flash * .65})`, opacity: flash * (1 - settle * .75), mixBlendMode: transparent ? "normal" : "screen", pointerEvents: "none" }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: "47%", height: 2, background: "white", opacity: flash * (1 - settle), boxShadow: `0 0 36px 14px ${primary}`, transform: `scaleX(${flash})` }} />
       <div style={{ position: "absolute", left: "50%", top: "52%", width: "94%", transform: "translate(-50%,-50%)", textAlign: "center" }}>
-        <div style={{ font: `800 ${words.length > 2 ? 108 : 142}px/.82 ${fonts.sans}`, letterSpacing: "-.085em", textTransform: "uppercase" }}>
+        <div style={{ font: `700 ${words.length > 2 ? 108 : 142}px/.9 ${fonts.sans}`, letterSpacing: "-.04em" }}>
           {words.map((word, i) => {
             const p = i === 0 ? first : second;
             const hierarchy = i === 0 ? .62 : 1;
@@ -859,8 +868,8 @@ const BigStatement: React.FC<{ title: string; subtitle?: string; primary: string
               <span key={`${word}-${i}`} style={{
                 display: "inline-block", margin: "0 .08em", opacity: p,
                 transform: `translateY(${(1 - p) * (i === 0 ? 55 : -55)}px) scale(${hierarchy * (.84 + p * .16) + Math.sin(p * Math.PI) * .045})`,
-                color: i === 0 ? "rgba(255,255,255,.58)" : "#fff", fontFamily: i === 0 ? fonts.mono : fonts.sans,
-                fontStyle: i === words.length - 1 ? "italic" : "normal",
+                color: i === 0 ? "rgba(255,255,255,.62)" : "#fff", fontFamily: fonts.sans, fontWeight: i === 0 ? 600 : 700,
+                fontStyle: "normal",
                 textShadow: i ? `0 14px ${settle * 32}px ${primary}55` : undefined,
               }}>
                 {word}
@@ -868,7 +877,7 @@ const BigStatement: React.FC<{ title: string; subtitle?: string; primary: string
             );
           })}
         </div>
-        <div style={{ font: `700 18px ${fonts.displayItalic}`, color: primary, marginTop: 42, opacity: sub, transform: `translateY(${(1 - sub) * 18}px)`, letterSpacing: ".01em" }}>{subtitle}</div>
+        <div style={{ font: `500 22px ${fonts.sans}`, color: tint(primary, 0.5), marginTop: 36, opacity: sub, transform: `translateY(${(1 - sub) * 18}px)`, letterSpacing: ".01em" }}>{subtitle}</div>
       </div>
     </>
   );
@@ -990,11 +999,11 @@ const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMot
 
 export const AppleMotion: React.FC<AppleMotionProps> = ({
   variant, title = "Dirancang untuk langkah berikutnya.", subtitle = "Ide kuat yang disampaikan dengan jelas.",
-  primary = BLUE, background, value = "Lanjutkan", secondaryValue = "+18,4%", labels = [], items, icon, audioEnabled = false, sfxVolume = 1,
+  primary = BLUE, background, value = "Lanjutkan", secondaryValue = "+18,4%", labels = [], items, icon, audioEnabled = false, sfxVolume = 1, clipDuration,
 }) => {
   const frame = useCurrentFrame();
   const { width, height, durationInFrames } = useVideoConfig();
-  const duration = Math.max(1, durationInFrames);
+  const duration = Math.max(1, clipDuration ?? durationInFrames);
   const isLight = variant === AppleMotionVariant.LightStage;
   const bg = background ?? (isLight ? LIGHT : DARK);
   const isChroma = bg.toUpperCase() === "#00FF00";

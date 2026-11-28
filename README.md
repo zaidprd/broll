@@ -1,36 +1,20 @@
-# ZAID PRD Motion Engine
+# Motion Engine — video motion graphics bergaya Apple, lokal di komputermu
 
-Aplikasi **local-first** berbasis Remotion untuk membuat motion graphics video tentang AI, teknologi, automation, aplikasi, dan tutorial.
-
-Bukan hanya kinetic typography. Satu project dapat berisi beberapa scene dengan kombinasi judul, angka besar, browser mockup, workflow, chart, notification, cursor, callout, dan audio. Semua dirender menjadi MP4 di komputer sendiri.
-
-> Tidak perlu API key untuk workflow utama saat ini. **Script Planner** berjalan lokal dengan aturan/template bawaan, bukan memakai model AI eksternal.
+Buat video motion graphics (teks Apple, kartu kaca, grafik, alur data) dari browser, lalu render jadi MP4 atau overlay transparan. Semua berjalan di komputermu sendiri berbasis [Remotion](https://www.remotion.dev). Tidak perlu akun dan tidak perlu API key.
 
 ---
 
-## Yang bisa dilakukan
-
-- Paste script → buat **Visual Plan** multi-scene otomatis
-- Edit scene dan component lewat **Scene Builder**
-- Tambahkan Kinetic Title, Big Number, Browser Window, Workflow, Chart, Cursor, Callout, dan lainnya
-- Render MP4 lokal dari UI
-- Menjalankan demo Motion Engine dari CLI
-- Tetap mendukung preset Broll/typography lama
-- Memakai SFX dan ambient pad pada render legacy
-
 ## Mulai cepat (Windows, 3 langkah)
 
-1. **Install Node.js LTS** (versi 20 atau 22) dari https://nodejs.org, lalu restart terminal/komputer.
-2. **Download project**: di halaman GitHub klik **Code → Download ZIP**, lalu extract. (Atau `git clone https://github.com/zaidprd/broll.git`)
-3. **Klik dua kali `setup.bat`** (cukup sekali, tunggu sampai selesai), lalu **klik dua kali `start.bat`**.
+1. **Install Node.js LTS** (versi 20 atau 22) dari https://nodejs.org lalu restart komputer.
+2. **Unduh project:** di halaman GitHub klik **Code → Download ZIP**, lalu extract.
+3. **Klik dua kali `setup.bat`** (sekali saja, tunggu sampai selesai), lalu **klik dua kali `start.bat`**.
 
-Browser akan terbuka di http://localhost:5173. Pilih preset di sidebar kiri, ganti teks, klik **Render MP4**. Hasil tersimpan di folder `out/`.
+Browser terbuka di http://localhost:5173. Biarkan jendela hitam `start.bat` tetap terbuka selama memakai aplikasi. Untuk berhenti, klik `stop.bat`.
 
-> **Render pertama lebih lama.** Remotion mengunduh browser Chrome internal (sekitar 100-200 MB) dan font. Pastikan internet aktif. Setelah itu render jalan normal.
+> **Render pertama lebih lama:** Remotion mengunduh browser Chrome internal (±100–200 MB). Perlu internet, dan hanya sekali.
 
-Biarkan window hitam `start.bat` tetap terbuka selama memakai aplikasi. Untuk berhenti, klik `stop.bat` atau tutup window tersebut.
-
-### macOS / Linux
+**macOS / Linux**
 
 ```bash
 git clone https://github.com/zaidprd/broll.git
@@ -39,68 +23,62 @@ npm ci && npm --prefix web ci
 npm run ui
 ```
 
-Lalu buka http://localhost:5173
+**Update ke versi terbaru:** klik `update.bat`, atau `git pull && npm ci && npm --prefix web ci`.
 
-### Update ke versi terbaru
-
-Klik dua kali `update.bat` (Windows), atau jalankan `git pull && npm ci && npm --prefix web ci`.
-
-### Kebutuhan
-
-- Node.js 18 atau lebih baru (disarankan LTS 20/22)
-- Windows 10/11, macOS, atau Linux
-- RAM minimal 4 GB, ruang disk sekitar 1 GB
-- Jangan menyalin folder `node_modules` dari komputer lain
-
-### Kalau ada error
-
-| Masalah | Solusi |
-|---|---|
-| `node is not recognized` | Install Node.js, lalu restart terminal/komputer |
-| `ERR_MODULE_NOT_FOUND` | Jalankan ulang `setup.bat` (atau `npm ci` dan `npm --prefix web ci`) |
-| Halaman tidak terbuka | Buka manual http://localhost:5173 setelah `start.bat` |
-| Render gagal atau lama | Pastikan window `start.bat` masih terbuka; render pertama butuh internet |
-| Port 3001/5173 dipakai | Klik `stop.bat`, lalu `start.bat` lagi |
+Kebutuhan: Node.js 18+, RAM minimal 4 GB (disarankan 8 GB), ruang disk ±1 GB.
 
 ---
 
-## Mode mudah: pilih preset lalu ganti isi
+## Cara pakai (30 detik)
 
-Saat aplikasi dibuka, sidebar kiri menampilkan preset siap pakai. Ini adalah workflow utama untuk pemula:
+1. Pilih preset di sidebar kiri.
+2. Ubah teks di panel kanan.
+3. Pilih format di header: **Landscape** (YouTube), **Portrait** (Shorts/Reels/TikTok), atau **Square**.
+4. Klik **Render MP4**. Hasilnya muncul di panel bawah preview dan tersimpan di folder `out/`.
 
-1. Pilih preset.
-2. Ubah field teks yang muncul di panel kanan.
-3. Klik **Render MP4** untuk cutaway penuh, atau pilih **Overlay transparan MOV** untuk ditaruh di atas talking head di CapCut.
+Untuk overlay di atas video lain (CapCut/Premiere), ganti **Preview / Full-screen MP4** menjadi **Overlay Alpha MOV**.
 
-Dua keluarga preset:
+### Preset yang tersedia
 
-- **Text 01–04** (teks bergaya Apple): kata muncul satu per satu dengan animasi opacity + blur halus, font campuran (sans, script, serif), dan satu kata aksen berwarna.
-  - **Text 01 — Italic Classic**: script kecil + kata sans raksasa + aksen biru.
-  - **Text 02 — Italic Mix**: tiga ukuran dan tiga font dalam satu kalimat.
-  - **Text 03 — Mixed Script**: kalimat panjang dengan satu kata script besar.
-  - **Text 04 — Apple Kata Kunci**: satu kalimat, kata terakhir berwarna biru lalu memudar.
-- **Apple · …** (preset visual bergaya Liquid Glass): Hero, Tombol Glass, Toggle Switch, Kartu Metrik, Grafik, Perbandingan, dan lainnya. Latar gradien dan kaca transparan, SFX otomatis sesuai animasinya.
+| Preset | Cocok untuk |
+|---|---|
+| **Text 01–03** | Judul bergaya Apple: script kecil + kata sans besar + kata aksen |
+| **Text 04 · Apple Kata Kunci** | Satu kalimat, kata terakhir biru lalu memudar |
+| **Apple · Hero Gelap / Hero Terang** | Pembuka produk |
+| **Apple · Tombol Glass, Toggle Switch, Segmented Control** | Demo interaksi UI |
+| **Apple · Kartu Metrik, Grafik Garis, Perbandingan** | Angka dan data |
+| **Apple · Aliran Data, Jaringan Proses, Ringkasan Langkah** | Proses dan alur |
+| **Apple · Tabel Data, Jendela Aplikasi** | Tabel dan layar aplikasi |
+| **Apple · Pernyataan Besar, Ikon Animasi** | Penekanan satu pesan |
 
-Di panel kanan, ubah teks tiap kata (gaya font, ukuran, dan warna mengikuti preset).
+Tiap preset punya SFX sendiri yang mengikuti animasinya. Preview mulai tanpa suara; klik ikon speaker di pemutar untuk mendengarnya.
 
-Tombol **Mode lanjutan (Scene Builder)** hanya dipakai bila membutuhkan footage, browser mockup, diagram, atau component visual lain.
+### Saat render
+
+- Panel menampilkan persen, tahap yang berjalan, dan perkiraan sisa waktu.
+- **Batalkan render** kapan saja. Tidak ada file yang disimpan.
+- Setelah selesai: nama file, ukuran, folder penyimpanan, tombol **Download** dan **Tampilkan di folder**.
+- Render video penuh cukup lama (menit, bukan detik) karena efek kaca dan blur. PC dengan RAM besar bisa lebih cepat: jalankan API dengan `RENDER_CONCURRENCY=2` atau `3`.
 
 ---
 
 ## Buat sendiri dengan AI (Impor JSON)
 
-Tidak perlu coding. Model AI apa saja (ChatGPT, Claude, Gemini, dll.) bisa membuatkan project, kamu tinggal menempelnya:
+Model AI apa saja (ChatGPT, Claude, Gemini, dll.) bisa membuatkan project, kamu tinggal menempelnya.
 
-1. Buka aplikasi → klik **Mode lanjutan (Scene Builder)** di bawah daftar preset → **Impor JSON dari AI**.
-2. Klik **Salin prompt untuk AI**, tempel ke AI favoritmu, lalu ganti bagian *PERMINTAAN SAYA* di akhir prompt. Contoh: "Buat 3 scene teks gaya Apple untuk video hemat listrik, format portrait, kata kunci berwarna biru."
-3. Salin jawaban AI (JSON), tempel di kotak aplikasi, klik **Validasi & muat ke editor**.
-4. Cek preview, ubah teks kalau perlu, lalu klik **Render**.
+**Cara paling mudah (sekali setup):**
 
-**Tips: simpan sekali, pakai terus.** Di aplikasi ada tombol **Salin instruksi untuk Project**. Simpan hasilnya sebagai instruksi tetap di Project Claude, Project atau Custom GPT ChatGPT, atau Gem Gemini. Setelah itu setiap video baru cukup mengetik topik, misalnya `Topik: hemat listrik, landscape, Apple · Aliran Data, 3 scene`, dan AI langsung membalas JSON.
+1. Di aplikasi klik **Mode lanjutan (Scene Builder)** di bawah daftar preset, lalu tab **Impor JSON dari AI**.
+2. Klik **Salin instruksi untuk Project**. Simpan sebagai instruksi tetap di **Project Claude**, **Project atau Custom GPT ChatGPT**, atau **Gem Gemini**.
+3. Mulai sekarang tiap video baru cukup ketik topik ke AI, misalnya:
+   `Topik: hemat listrik, landscape, Apple · Aliran Data, 1 scene`
+4. Salin jawaban AI (JSON), tempel di kotak tab **Impor JSON dari AI**, klik **Validasi & muat ke editor**, lalu Render.
 
-JSON project lengkap harus ditempel di tab **Impor JSON dari AI**. Kalau tidak sengaja tertempel di kotak Props JSON sebuah klip, aplikasi mengenalinya dan memuatnya sebagai project.
+Tidak mau membuat Project? Pakai **Salin prompt sekali pakai** dan isi bagian *PERMINTAAN SAYA* di akhirnya.
 
-Kalau ada yang salah, aplikasi menampilkan daftar masalahnya. Klik **Salin pesan error untuk AI**, tempel ke AI, dan minta ia memperbaikinya. Prompt yang sama ada di [docs/AI-PROMPT.md](docs/AI-PROMPT.md).
+**Menentukan style:** style tiap scene ditentukan oleh `kind` dan `props.variant` di JSON. Sebut nama preset persis seperti di sidebar ("Apple · Aliran Data") dan **sebut jumlah scene**. Kalau jumlah scene tidak disebut, AI diminta membuat 1 scene per preset yang disebut. Di Scene Builder, kartu scene menampilkan nama preset yang dipakai.
+
+**Kalau ada yang salah:** aplikasi menampilkan daftar masalahnya. Klik **Salin pesan error untuk AI**, tempel ke AI, dan minta ia memperbaiki. JSON project lengkap yang tertempel di kotak *Props JSON* sebuah klip juga dikenali dan dimuat sebagai project.
 
 <details>
 <summary>Lihat isi prompt untuk AI</summary>
@@ -116,6 +94,12 @@ Kamu adalah desainer motion graphics untuk "Motion Engine" (berbasis Remotion). 
 4. Setiap clip harus muat di dalam scene: `at + durationFrames <= durationFrames scene`.
 5. Warna ditulis hex (`#F5F5F7`). Jangan memakai nama warna.
 6. Jangan menambah field yang tidak ada di daftar di bawah.
+
+# MENENTUKAN STYLE DAN JUMLAH SCENE (PENTING)
+- Style tiap scene ditentukan oleh `kind` dan `props.variant` pada clip-nya. Nama preset dari aplikasi (mis. "Apple · Aliran Data") dipetakan lewat KATALOG PRESET di bawah.
+- Jika permintaan menyebut SATU preset dan tidak menyebut jumlah scene: buat HANYA 1 scene dengan preset itu, durasinya sesuai katalog. JANGAN menambah scene teks pembuka atau penutup kecuali diminta.
+- Jika diminta beberapa scene: satu preset per scene, urut sesuai alur cerita. Durasi total = jumlah `durationFrames` semua scene (30 frame = 1 detik).
+- Jika tidak menyebut preset: pakai teks Apple (`typography.mixed`) untuk kalimat dan `apple.motion` hanya bila perlu visual data.
 
 # KERANGKA JSON
 ```json
@@ -252,154 +236,49 @@ Jika semua baris di atas kosong: buat project contoh 3 scene bertema "hemat list
 
 </details>
 
-## Format video: landscape dan portrait
-
-Di header ada pemilih format: **Landscape 16:9** (YouTube, 1280×720), **Portrait 9:16** (Shorts/Reels/TikTok, 1080×1920), dan **Square 1:1**. Preview dan hasil render mengikuti format yang dipilih. Teks otomatis mengecil bila terlalu lebar untuk layar portrait.
-
-## Saat render
-
-- Panel di bawah preview menampilkan **persen**, tahap yang sedang berjalan (menyiapkan, merender frame, encoding), dan perkiraan sisa waktu.
-- Klik **Batalkan render** kapan saja. Tidak ada file yang disimpan.
-- Setelah selesai tampil nama file, ukuran, dan folder penyimpanan (`out/` di dalam folder project). Ada tombol **Download** dan **Tampilkan di folder**.
-- Render pertama lebih lama karena mengunduh Chrome internal (hanya sekali, perlu internet).
-
-## SFX
-
-Setiap preset punya suaranya sendiri yang mengikuti animasinya (tick per kata, klik saat tombol ditekan, whoosh saat transisi, dan seterusnya). Matikan lewat centang **Aktifkan SFX**. Preview mulai tanpa suara; klik ikon speaker di pemutar untuk mendengarnya. Sampel ada di `public/sfx/`; nama yang tersedia tercantum di prompt AI di atas.
-
 ---
 
-## Workflow utama: Script menjadi video
+## Kalau ada error
 
-1. Buka `http://localhost:5173`.
-2. Pilih menu **Script Planner**.
-3. Paste script video Anda.
-4. Klik **Buat Visual Plan**.
-5. Planner lokal memilih scene template yang sesuai, seperti Hook, Browser Demo, Workflow, Feature Grid, Comparison, dan Conclusion.
-6. Masuk ke **Scene Builder** untuk memilih scene, menambah/menghapus component, mengubah teks, nilai, timing, atau properti lanjutan.
-7. Klik **Render MP4**.
-8. Pilih **Full-screen MP4** untuk cutaway penuh, atau **Overlay transparan MOV** untuk graphic di atas presenter.
-9. Setelah render selesai, video muncul di aplikasi dan dapat di-download. File juga tersimpan di folder `out/`.
-
-Untuk overlay presenter, import file MOV ke CapCut dan letakkan di track atas tanpa Chroma Key. Format ini memakai ProRes 4444 dengan alpha asli. Scale dan pindahkan graphic ke negative space agar tidak menutupi wajah presenter.
-
-### Catatan penting
-
-- Planner saat ini berbasis aturan lokal. Ia tidak mengirim script ke layanan AI mana pun.
-- Hasil planner adalah draft visual yang dapat Anda edit sebelum render.
-- Preview di Stage memakai Remotion Player, jadi tampilannya sama dengan hasil render. Tombol Render MP4 tetap dipakai untuk menghasilkan file video.
-
----
-
-## Scene Builder
-
-| Area | Fungsi |
+| Masalah | Solusi |
 |---|---|
-| Sidebar kiri | Berpindah project, Scene Builder, atau Script Planner |
-| Scene rail | Memilih, menambah, dan menghapus scene |
-| Stage | Memilih component secara visual |
-| Timeline | Mengatur urutan serta durasi component dalam scene |
-| Inspector kanan | Menambah component dan mengedit properti component terpilih |
-
-Component inti yang tersedia:
-
-- **Typography:** Kinetic Title, Body Text, Mono Label
-- **Chart:** Big Number, Comparison, Bar Chart, Counter
-- **UI:** Browser Window, App Grid, Notification, Checklist, Progress, Terminal, Cursor
-- **Storytelling:** Workflow Flow, Callout, Spotlight, Device Frame, Icon
-
-Gunakan field cepat seperti **Text**, **Title**, dan **Value** untuk kebutuhan umum. `Props JSON` hanya untuk pengaturan lanjutan; nilainya harus JSON valid.
-
-### Editorial Tools: footage dan script italic
-
-Di panel kanan terdapat **EDITORIAL TOOLS** untuk membuat visual B-roll lebih profesional tanpa JSON:
-
-1. Pilih scene yang ingin diubah.
-2. Klik **Upload Footage / Image** dan pilih gambar (`PNG`, `JPG`, `WEBP`, `GIF`) atau video (`MP4`, `WEBM`, `MOV`) lokal, maksimum 250 MB.
-3. Pilih salah satu template:
-   - **Footage + Script** — footage penuh dengan judul bold dan satu kata script.
-   - **Portrait Sidecard** — footage/gambar vertikal di samping typography.
-   - **Object Editorial** — gambar/objek besar dengan script accent.
-4. Klik component judul `typography.headline` di Stage.
-5. Pada **Accent Typography**, isi kata yang ingin ditekankan, pilih **Great Vibes** atau **Instrument Serif italic**, lalu pilih warna accent dan klik **Apply Accent**.
-6. Klik **Render MP4**.
-
-Gunakan maksimal satu kata script sebagai accent dalam satu scene agar tetap premium dan mudah dibaca. File upload disimpan lokal di `public/uploads/`.
+| `node is not recognized` | Install Node.js, lalu restart komputer |
+| `npm.ps1 cannot be loaded` (PowerShell) | Pakai `setup.bat`/`start.bat`, atau ketik `npm.cmd` sebagai ganti `npm` |
+| `ERR_MODULE_NOT_FOUND` | Jalankan ulang `setup.bat` |
+| Halaman tidak terbuka | Buka manual http://localhost:5173 setelah `start.bat` |
+| Render gagal atau lama sekali | Pastikan jendela `start.bat` terbuka; render pertama butuh internet; tutup aplikasi berat lain |
+| `Page crashed` saat render | RAM kurang: jangan jalankan dua render bersamaan dan tutup aplikasi lain |
+| Port 3001 atau 5173 dipakai | Klik `stop.bat`, lalu `start.bat` lagi |
+| Video MOV alpha tidak bisa diputar | Normal: player Windows tidak mendukung ProRes 4444. Impor ke CapCut atau Premiere |
+| Rekaman tidak terdengar | Cek perangkat output Windows, atau coba pemutar lain (mis. VLC) |
 
 ---
 
-## Render demo Motion Engine
-
-Untuk membuat video contoh V2 langsung dari terminal:
-
-```bash
-npm run b-roll:motion
-```
-
-Hasilnya:
+## Untuk developer
 
 ```text
-out/motion-engine-v2-demo.mp4
+api/        Server lokal (Express): render, progres, batal
+presets/    Preset (JSON). presets/archive/ tidak tampil di aplikasi
+public/     Aset: sfx/, fx/, vectors/, icons/
+scripts/    CLI render, konversi preset lama, build-ai-prompt
+src/        Komponen Remotion (engine, scenes, components, sfx)
+web/        Antarmuka (React + Vite)
+docs/       AI-PROMPT.md, dokumen arsitektur, gambar referensi
 ```
 
-Demo tersebut berisi Hook/Big Number, Browser + Cursor + Spotlight + Callout, serta Workflow + Notification.
+| Perintah | Fungsi |
+|---|---|
+| `npm run ui` | Jalankan API + antarmuka |
+| `npm run studio` | Remotion Studio |
+| `npm run typecheck` / `npm run build` | Pemeriksaan tipe / build web |
+| `npm run b-roll:list` | Daftar preset untuk CLI |
+| `node scripts/broll.mjs --preset text-04-apple-kata-kunci --output out/x.mp4` | Render satu preset dari terminal |
+| `npm run ai-prompt` | Bangun ulang katalog preset di prompt AI dan README dari `presets/*.json` |
+
+Dokumentasi arsitektur: [Motion Engine V2](docs/MOTION-ENGINE-V2-ARCHITECTURE.md) · [Visual Grammar](docs/VISUAL-GRAMMAR-V1.md) · [Katalog Scene](docs/SCENE-TEMPLATE-CATALOG-V1.md).
 
 ---
 
-## Preset
+## Lisensi dan catatan
 
-Semua preset ada di folder `presets/` dan muncul otomatis di sidebar. Render satu preset dari terminal:
-
-```bash
-npm run b-roll:list
-node scripts/broll.mjs --preset text-01-headline-bersih --output out/judul.mp4
-```
-
----
-
-## Audio dan SFX
-
-Pada workflow legacy, setiap elemen dapat memakai SFX bawaan atau file audio sendiri. Format upload: WAV, MP3, OGG, M4A, FLAC, maksimum 25 MB.
-
-Posisi SFX diatur dengan **SFX offset** relatif terhadap waktu masuk elemen:
-
-- `-0.15`: audio 0,15 detik lebih awal
-- `0`: bersamaan dengan animasi
-- `0.20`: audio 0,20 detik lebih lambat
-
-Untuk Motion Engine V2, audio menggunakan component `audio.clip` dan asset manifest lokal. Ini memastikan audio menjadi bagian eksplisit dari timeline, bukan efek samping animasi teks.
-
----
-
-## Struktur project
-
-```text
-broll/
-├── api/                 # Backend lokal dan render API
-├── docs/                # Kontrak arsitektur dan visual grammar V2
-├── presets/             # Preset legacy dan MotionProject contoh
-├── public/              # Asset lokal: audio, gambar, video
-├── scripts/             # CLI, migration legacy, template/planner
-├── src/
-│   ├── components/      # Component Motion Engine
-│   ├── engine/          # Schema, validator, compiler, asset resolver
-│   └── scenes/          # Renderer scene
-├── web/                 # UI Scene Builder + Script Planner
-├── out/                 # Video hasil render dan job props terisolasi
-├── setup.bat            # Instalasi Windows
-├── start.bat            # Menjalankan aplikasi Windows
-└── stop.bat             # Menghentikan aplikasi Windows
-```
-
----
-
-## Dokumentasi arsitektur
-
-- [Motion Engine V2 Architecture](docs/MOTION-ENGINE-V2-ARCHITECTURE.md)
-- [Visual Grammar V1](docs/VISUAL-GRAMMAR-V1.md)
-- [Scene Template Catalog V1](docs/SCENE-TEMPLATE-CATALOG-V1.md)
-- [Panduan pemula](PANDUAN.md)
-
-## Lisensi
-
-Untuk penggunaan pribadi. Font mengikuti lisensi open-source masing-masing.
+Untuk penggunaan pribadi. Font (Inter, Great Vibes, Playfair Display, dll.) mengikuti lisensi open-source masing-masing, dan ikon dari [Lucide](https://lucide.dev). Sampel SFX di `public/sfx` berasal dari pack pihak ketiga; periksa lisensinya sebelum memakai hasil render secara komersial atau mendistribusikan ulang.

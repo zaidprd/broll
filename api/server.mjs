@@ -8,6 +8,7 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import { spawn } from "node:child_process";
+import os from "node:os";
 import { writeFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +27,17 @@ const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 const VIDEO_EXTENSIONS = new Set([".mp4", ".webm", ".mov"]);
 const REMOTION_CLI = join(ROOT, "node_modules", "@remotion", "cli", "remotion-cli.js");
 const MAX_RENDER_LOG_CHARS = 16000;
+
+// Jumlah proses render paralel. Default menyesuaikan RAM supaya aman (PC 8 GB tetap 1).
+// Ganti manual dengan variabel lingkungan RENDER_CONCURRENCY (mis. 2 atau 3) bila RAM besar dan ingin lebih cepat.
+function autoConcurrency() {
+  const override = Number(process.env.RENDER_CONCURRENCY);
+  if (Number.isInteger(override) && override >= 1 && override <= 8) return String(override);
+  const gb = os.totalmem() / 1073741824;
+  const byRam = gb >= 24 ? 3 : gb >= 12 ? 2 : 1;
+  return String(Math.max(1, Math.min(byRam, Math.floor(os.cpus().length / 2))));
+}
+const RENDER_CONCURRENCY = autoConcurrency();
 const RENDER_TIMEOUT_MS = "120000";
 
 function appendRenderLog(current, chunk) {
@@ -149,7 +161,7 @@ function startMotionRender(res, project, audio, name = "motion-project", outputM
   const outputRel = `${safeName}-${Date.now()}.${alphaOutput ? "mov" : "mp4"}`;
   const outputArg = `out/${outputRel}`;
   const renderJobPath = join("out", "jobs", `${jobId}.json`);
-  const renderArgs = ["render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", "1", "--timeout", RENDER_TIMEOUT_MS, "--chrome-mode", "chrome-for-testing"];
+  const renderArgs = ["render", "src/index.ts", "Broll", outputArg, "--props", renderJobPath, "--concurrency", RENDER_CONCURRENCY, "--timeout", RENDER_TIMEOUT_MS, "--chrome-mode", "chrome-for-testing"];
   if (alphaOutput) renderArgs.push("--image-format=png", "--pixel-format=yuva444p10le", "--codec=prores", "--prores-profile=4444");
   const proc = spawn(process.execPath, [REMOTION_CLI, ...renderArgs], { cwd: ROOT, shell: false });
 
@@ -461,5 +473,5 @@ app.get("/fonts", (req, res) => {
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, "127.0.0.1", () => {
-  console.log(`🎬 Broll API running at http://127.0.0.1:${PORT}`);
+  console.log(`🎬 Broll API running at http://127.0.0.1:${PORT} (render paralel: ${RENDER_CONCURRENCY})`);
 });

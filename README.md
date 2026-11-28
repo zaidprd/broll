@@ -74,7 +74,7 @@ Model AI apa saja (ChatGPT, Claude, Gemini, dll.) bisa membuatkan project, kamu 
    `Topik: hemat listrik, landscape, Apple · Aliran Data, 1 scene`
 4. Salin jawaban AI (JSON), tempel di kotak tab **Impor JSON dari AI**, klik **Validasi & muat ke editor**, lalu Render.
 
-Tidak mau membuat Project? Pakai **Salin prompt sekali pakai** dan isi bagian *PERMINTAAN SAYA* di akhirnya.
+**ChatGPT membatasi instruksi Project 8000 karakter**, jadi pakai tombol **Salin versi ringkas** untuk ChatGPT (Claude dan Gemini bisa memakai versi lengkap). Tidak mau membuat Project? Pakai **Salin prompt sekali pakai** dan isi bagian *PERMINTAAN SAYA* di akhirnya.
 
 **Menentukan style:** style tiap scene ditentukan oleh `kind` dan `props.variant` di JSON. Sebut nama preset persis seperti di sidebar ("Apple · Aliran Data") dan **sebut jumlah scene**. Kalau jumlah scene tidak disebut, AI diminta membuat 1 scene per preset yang disebut. Di Scene Builder, kartu scene menampilkan nama preset yang dipakai.
 

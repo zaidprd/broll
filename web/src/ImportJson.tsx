@@ -1,5 +1,6 @@
 import { useState } from "react";
 import aiPrompt from "../../docs/AI-PROMPT.md?raw";
+import aiPromptShort from "../../docs/AI-PROMPT-RINGKAS.md?raw";
 import { parseMotionProject } from "../../src/engine/MotionSchema";
 import { validateMotionProject } from "../../src/engine/MotionValidator";
 import { dedupeIds } from "./dedupeIds";
@@ -69,8 +70,8 @@ export default function ImportJson({ onLoad }: { onLoad: (project: any) => void 
       <p className="import-lead">Minta AI apa saja (ChatGPT, Claude, Gemini, dll.) membuatkan project, tempel hasilnya di sini, lalu render.</p>
       <ol className="import-steps">
         <li>
-          <b>Sekali saja:</b> salin <i>instruksi untuk Project</i> dan simpan sebagai instruksi tetap di Project Claude, Project/GPT ChatGPT, atau Gem Gemini. Setelah itu tiap video baru cukup ketik topik, misalnya <i>"Topik: hemat listrik, landscape, Apple · Aliran Data, 3 scene"</i>. Tidak mau membuat Project? Pakai <i>prompt sekali pakai</i> dan isi bagian PERMINTAAN SAYA di akhirnya.
-          <div className="import-actions"><button className="render-button" onClick={() => copy(projectInstructions(aiPrompt), "Instruksi disalin — tempel di Project/GPT/Gem")}>Salin instruksi untuk Project (disarankan)</button><button className="render-folder" onClick={() => copy(cleanPrompt(aiPrompt), "Prompt lengkap disalin")}>Salin prompt sekali pakai</button>{copied && <span className="import-copied">{copied}</span>}</div>
+          <b>Sekali saja:</b> salin <i>instruksi untuk Project</i> dan simpan sebagai instruksi tetap di Project Claude, Project/GPT ChatGPT, atau Gem Gemini. Setelah itu tiap video baru cukup ketik topik, misalnya <i>"Topik: hemat listrik, landscape, Apple · Aliran Data, 3 scene"</i>. <b>ChatGPT membatasi instruksi Project 8000 karakter</b>, jadi pakai tombol <i>versi ringkas</i> untuk ChatGPT. Tidak mau membuat Project? Pakai <i>prompt sekali pakai</i> dan isi bagian PERMINTAAN SAYA di akhirnya.
+          <div className="import-actions"><button className="render-button" onClick={() => copy(projectInstructions(aiPrompt), "Instruksi disalin — tempel di Project/GPT/Gem")}>Salin instruksi untuk Project (disarankan)</button><button className="render-folder" onClick={() => copy(aiPromptShort.trim(), `Versi ringkas disalin (${aiPromptShort.trim().length} karakter) — untuk ChatGPT`)}>Salin versi ringkas (ChatGPT, maks 8000 karakter)</button><button className="render-folder" onClick={() => copy(cleanPrompt(aiPrompt), "Prompt lengkap disalin")}>Salin prompt sekali pakai</button>{copied && <span className="import-copied">{copied}</span>}</div>
         </li>
         <li><b>Tempel jawaban AI</b> (JSON) di kotak berikut.</li>
         <li><b>Validasi &amp; muat</b>. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>

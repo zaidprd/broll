@@ -1002,8 +1002,11 @@ export const AppleMotion: React.FC<AppleMotionProps> = ({
   primary = BLUE, background, value = "Lanjutkan", secondaryValue = "+18,4%", labels = [], items, icon, audioEnabled = false, sfxVolume = 1, clipDuration,
 }) => {
   const frame = useCurrentFrame();
-  const { width, height, durationInFrames } = useVideoConfig();
+  const { width, height, fps, durationInFrames } = useVideoConfig();
   const duration = Math.max(1, clipDuration ?? durationInFrames);
+  // Koreografi selesai dalam ~3,4 dtk (seperti template Apple-Ion), sisanya dipakai untuk menahan tampilan supaya terbaca.
+  const choreo = Math.max(1, Math.min(duration, Math.round(fps * 3.4)));
+  const settleZoom = 1 + 0.035 * (1 - easeOutQuart(frame / (fps * 1.8)));
   const isLight = variant === AppleMotionVariant.LightStage;
   const bg = background ?? (isLight ? LIGHT : DARK);
   const isChroma = bg.toUpperCase() === "#00FF00";
@@ -1017,29 +1020,29 @@ export const AppleMotion: React.FC<AppleMotionProps> = ({
 
   let content: ReactNode;
   switch (variant) {
-    case AppleMotionVariant.DarkStage: content = <DarkStage title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.LightStage: content = <LightStage title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.GlassButton: content = <GlassButton title={title} subtitle={subtitle} value={value} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.Toggle: content = <Toggle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.SegmentControl: content = <SegmentControl title={title} subtitle={subtitle} value={value} labels={labels.length ? labels : ["Otomatis", "Hemat Daya", "Performa Tinggi"]} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.Metric: content = <Metric title={title} subtitle={subtitle} value={value} secondary={secondaryValue} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.LineChart: content = <LineChart title={title} subtitle={subtitle} value={value} labels={labels} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.Comparison: content = <Comparison title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.DataFlow: content = <DataFlow title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.Table: content = <Table title={title} subtitle={subtitle} items={normalized} labels={labels} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.ScreenWindow: content = <ScreenWindow title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.PresenterGraphic: content = <PresenterGraphic title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.BigStatement: content = <BigStatement title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.ProcessNetwork: content = <ProcessNetwork title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
-    case AppleMotionVariant.SummarySteps: content = <SummarySteps title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={duration} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.DarkStage: content = <DarkStage title={title} subtitle={subtitle} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.LightStage: content = <LightStage title={title} subtitle={subtitle} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.GlassButton: content = <GlassButton title={title} subtitle={subtitle} value={value} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.Toggle: content = <Toggle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.SegmentControl: content = <SegmentControl title={title} subtitle={subtitle} value={value} labels={labels.length ? labels : ["Otomatis", "Hemat Daya", "Performa Tinggi"]} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.Metric: content = <Metric title={title} subtitle={subtitle} value={value} secondary={secondaryValue} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.LineChart: content = <LineChart title={title} subtitle={subtitle} value={value} labels={labels} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.Comparison: content = <Comparison title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.DataFlow: content = <DataFlow title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.Table: content = <Table title={title} subtitle={subtitle} items={normalized} labels={labels} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.ScreenWindow: content = <ScreenWindow title={title} subtitle={subtitle} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.PresenterGraphic: content = <PresenterGraphic title={title} subtitle={subtitle} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.BigStatement: content = <BigStatement title={title} subtitle={subtitle} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.ProcessNetwork: content = <ProcessNetwork title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
+    case AppleMotionVariant.SummarySteps: content = <SummarySteps title={title} subtitle={subtitle} items={normalized} primary={primary} frame={frame} duration={choreo} icon={selectedIcon} transparent={isTransparent} />; break;
     default: content = null;
   }
 
   return (
     <AbsoluteFill style={{ background: bg, overflow: "hidden", color: isLight && !isTransparent ? "#1d1d1f" : "#f5f5f7" }}>
       {!isTransparent && <Wallpaper primary={primary} frame={frame} duration={duration} light={isLight} />}
-      <AudioCues enabled={audioEnabled} variant={variant} duration={duration} volume={sfxVolume} />
-      <div style={{ position: "absolute", left: "50%", top: "50%", width: 1280, height: 720, transform: `translate(-50%,-50%) scale(${scale})`, overflow: "hidden", opacity: alphaFade }}>
+      <AudioCues enabled={audioEnabled} variant={variant} duration={choreo} volume={sfxVolume} />
+      <div style={{ position: "absolute", left: "50%", top: "50%", width: 1280, height: 720, transform: `translate(-50%,-50%) scale(${scale * settleZoom})`, overflow: "hidden", opacity: alphaFade }}>
         {content}
       </div>
     </AbsoluteFill>

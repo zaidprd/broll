@@ -4,7 +4,7 @@ import aiPromptShort from "../../docs/AI-PROMPT-RINGKAS.md?raw";
 import { parseMotionProject } from "../../src/engine/MotionSchema";
 import { validateMotionProject } from "../../src/engine/MotionValidator";
 import { dedupeIds } from "./dedupeIds";
-import { parseLenient } from "./repairJson";
+import { parseLenient, unwrapProject } from "./repairJson";
 import { VARIANT_LABEL } from "./presetLabels";
 
 const cleanPrompt = (text: string) => text.replace(/<!--[\s\S]*?-->\n?/g, "").trim();
@@ -14,7 +14,7 @@ const projectInstructions = (text: string) => {
   const body = cleanPrompt(text);
   const at = body.indexOf("# PERMINTAAN SAYA");
   const base = at >= 0 ? body.slice(0, at).trim() : body;
-  return `${base}\n\n# CARA KERJA\nSetiap pesan saya berikutnya adalah permintaan baru (topik, format, gaya/preset, jumlah scene). Balas LANGSUNG dengan SATU JSON MotionProject sesuai aturan di atas, tanpa penjelasan. Jangan bertanya balik; bila kurang lengkap, buat asumsi yang masuk akal.\nContoh pesan: "hemat listrik" (otomatis, AI menyusun semua scene) atau "Topik: hemat listrik, landscape, Apple · Aliran Data, 1 scene" (manual).\n`;
+  return `${base}\n\n# CARA KERJA\nSetiap pesan saya berikutnya adalah permintaan baru berisi teks yang harus tampil dan satu preset. Pakai kata-kata saya apa adanya (klip ini hanya pelengkap video saya). Balas LANGSUNG dengan SATU JSON MotionProject berisi SATU scene dengan preset itu, tanpa penjelasan. Jangan menggabung preset, jangan bertanya balik.\nContoh pesan: "Teks: Hemat listrik 30%, Preset: Apple · Aliran Data".\n`;
 };
 
 type Result = { ok: true; project: any; warnings: string[] } | { ok: false; errors: string[] };
@@ -24,8 +24,9 @@ export function validateProjectText(text: string): Result {
   if ("error" in parsed) {
     return { ok: false, errors: [`JSON tidak bisa dibaca: ${parsed.error}. Pastikan kutip, koma, dan kurung lengkap.`] };
   }
-  const data = parsed.data;
-  const repairNotes = parsed.notes.length ? [`Teks dari AI dibersihkan otomatis: ${parsed.notes.join("; ")}`] : [];
+  const cleanNotes = [...parsed.notes];
+  const data = unwrapProject(parsed.data, cleanNotes);
+  const repairNotes = cleanNotes.length ? [`Teks dari AI dibersihkan otomatis: ${cleanNotes.join("; ")}`] : [];
   const fixedIds = dedupeIds(data);
   try {
     const project = parseMotionProject(data);
@@ -41,23 +42,18 @@ export function validateProjectText(text: string): Result {
 }
 
 // Susun pesan permintaan untuk AI dari pilihan: hanya topik = otomatis; ada pilihan = manual.
-export function buildRequest({ topic, style, scenes, format }: { topic: string; style: string; scenes: string; format: string }): string {
+export function buildRequest({ topic, style, format }: { topic: string; style: string; format: string }): string {
   const t = topic.trim();
   if (!t) return "";
-  const parts: string[] = [];
-  if (format !== "landscape") parts.push(format);
-  if (style === "teks") parts.push("teks Apple saja");
-  else if (style !== "otomatis") parts.push(style);
-  if (scenes !== "otomatis") parts.push(`${scenes} scene`);
-  return parts.length ? `Topik: ${t}, ${parts.join(", ")}` : t;
+  return [`Teks: ${t}`, style ? `Preset: ${style}` : "", format !== "landscape" ? `Format: ${format}` : ""].filter(Boolean).join("\n");
 }
 
 export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (project: any) => void; presetTitles?: string[] }) {
   const [topic, setTopic] = useState("");
-  const [style, setStyle] = useState("otomatis");
-  const [scenes, setScenes] = useState("otomatis");
+  const [style, setStyle] = useState("");
   const [format, setFormat] = useState("landscape");
-  const request = buildRequest({ topic, style, scenes, format });
+  const chosenStyle = style || presetTitles[0] || "";
+  const request = buildRequest({ topic, style: chosenStyle, format });
   const [text, setText] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -69,7 +65,10 @@ export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (pro
   function submit() {
     const next = validateProjectText(text);
     setResult(next);
-    setPending(next.ok ? structuredClone(next.project) : null);
+    if (next.ok) {
+      const clone = structuredClone(next.project);
+      if (clone.scenes.length === 1) { onLoad(clone); setPending(null); } else setPending(clone);
+    } else setPending(null);
   }
   const firstClip = (scene: any) => scene?.layers?.[0]?.clips?.[0];
   function setVariant(index: number | "all", variant: string) {
@@ -99,24 +98,18 @@ export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (pro
       <p className="import-lead">Minta AI apa saja (ChatGPT, Claude, Gemini, dll.) membuatkan project, tempel hasilnya di sini, lalu render.</p>
       <ol className="import-steps">
         <li>
-          <b>Sekali saja:</b> salin <i>instruksi untuk Project</i> dan simpan sebagai instruksi tetap di Project Claude, Project/GPT ChatGPT, atau Gem Gemini. Setelah itu tiap video baru <b>cukup ketik topiknya saja</b>, misalnya <i>"hemat listrik"</i>. AI menyusun sendiri scene dan presetnya. <b>ChatGPT membatasi instruksi Project 8000 karakter</b>, jadi pakai tombol <i>versi ringkas</i> untuk ChatGPT. Tidak mau membuat Project? Pakai <i>prompt sekali pakai</i> dan isi bagian PERMINTAAN SAYA di akhirnya.
+          <b>Sekali saja:</b> salin <i>instruksi untuk Project</i> dan simpan sebagai instruksi tetap di Project Claude, Project/GPT ChatGPT, atau Gem Gemini. Setelah itu tiap video baru <b>pilih satu preset dan ketik topik</b> di pembuat pesan di bawah. AI hanya mengisi teks preset itu (satu preset = satu scene). <b>ChatGPT membatasi instruksi Project 8000 karakter</b>, jadi pakai tombol <i>versi ringkas</i> untuk ChatGPT. Tidak mau membuat Project? Pakai <i>prompt sekali pakai</i> dan isi bagian PERMINTAAN SAYA di akhirnya.
           <div className="import-actions"><button className="render-button" onClick={() => copy(projectInstructions(aiPrompt), "Instruksi disalin — tempel di Project/GPT/Gem")}>Salin instruksi untuk Project (disarankan)</button><button className="render-folder" onClick={() => copy(aiPromptShort.trim(), `Versi ringkas disalin (${aiPromptShort.trim().length} karakter) — untuk ChatGPT`)}>Salin versi ringkas (ChatGPT, maks 8000 karakter)</button><button className="render-folder" onClick={() => copy(cleanPrompt(aiPrompt), "Prompt lengkap disalin")}>Salin prompt sekali pakai</button>{copied && <span className="import-copied">{copied}</span>}</div>
         </li>
         <li><b>Tempel jawaban AI</b> (JSON) di kotak berikut.</li>
-        <li><b>Validasi</b>, pilih style tiap scene bila mau, lalu <b>Muat ke editor</b>. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>
+        <li><b>Validasi JSON</b>. Project satu scene langsung termuat ke editor. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>
       </ol>
       <div className="request-builder">
-        <strong>Buat pesan permintaan untuk AI</strong>
+        <strong>Ketik kata yang harus tampil, pilih satu preset</strong>
         <div className="request-row">
-          <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Ketik topik, mis. hemat listrik" />
-          <select value={style} onChange={(e) => setStyle(e.target.value)} title="Style">
-            <option value="otomatis">Style: otomatis (AI memilih)</option>
-            <option value="teks">Teks Apple saja</option>
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Kata/kalimat yang harus tampil, mis. Hemat listrik 30%" />
+          <select value={chosenStyle} onChange={(e) => setStyle(e.target.value)} title="Pilih satu preset">
             {presetTitles.map((title) => <option key={title} value={title}>{title}</option>)}
-          </select>
-          <select value={scenes} onChange={(e) => setScenes(e.target.value)} title="Jumlah scene">
-            <option value="otomatis">Scene: otomatis</option>
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={String(n)}>{n} scene</option>)}
           </select>
           <select value={format} onChange={(e) => setFormat(e.target.value)} title="Format">
             <option value="landscape">Landscape</option>
@@ -124,13 +117,13 @@ export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (pro
             <option value="square">Square</option>
           </select>
         </div>
-        <div className="request-preview">{request || "Pesan akan muncul di sini setelah kamu mengetik topik."}</div>
+        <div className="request-preview">{request || "Pesan akan muncul di sini setelah kamu mengetik teksnya."}</div>
         <button className="render-button" disabled={!request} onClick={() => copy(request, "Pesan disalin — tempel ke chat AI")}>Salin pesan</button>
       </div>
       <textarea className="import-text" value={text} onChange={(e) => { setText(e.target.value); setResult(null); setPending(null); }} placeholder='Tempel JSON di sini, misalnya {"schemaVersion":"1.0", ...}' spellCheck={false} />
       <div className="import-actions">
         <button className="render-button" onClick={submit} disabled={!text.trim()}>Validasi JSON</button>
-        {result?.ok && <span className="import-ok">✓ Valid{result.warnings.length ? ` (${result.warnings.length} catatan)` : ""} — pilih style di bawah, lalu klik Muat ke editor</span>}
+        {result?.ok && <span className="import-ok">✓ Valid{result.warnings.length ? ` (${result.warnings.length} catatan)` : ""}{result.project.scenes.length === 1 ? " — project dimuat" : " — pilih style di bawah, lalu klik Muat ke editor"}</span>}
       </div>
       {pending && (
         <div className="style-picker">

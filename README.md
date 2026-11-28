@@ -70,13 +70,13 @@ Model AI apa saja (ChatGPT, Claude, Gemini, dll.) bisa membuatkan project, kamu 
 
 1. Di aplikasi klik **Mode lanjutan (Scene Builder)** di bawah daftar preset, lalu tab **Impor JSON dari AI**.
 2. Klik **Salin instruksi untuk Project**. Simpan sebagai instruksi tetap di **Project Claude**, **Project atau Custom GPT ChatGPT**, atau **Gem Gemini**.
-3. Mulai sekarang tiap video baru **cukup ketik topiknya saja** ke AI, misalnya: `hemat listrik`. AI menyusun sendiri seluruh scene dan presetnya (sekitar 5–7 scene, 20–30 detik). Mau mengatur sendiri? Tambahkan preset atau jumlah scene: `Topik: hemat listrik, Apple · Aliran Data, 1 scene`.
+3. Mulai sekarang tiap video baru: **pilih satu preset** di pembuat pesan aplikasi, ketik topik, dan salin pesannya ke AI. Contoh: `Topik: hemat listrik, Apple · Aliran Data`. AI mengisi teks preset itu dan membalas JSON, satu preset = satu scene.
 4. Salin jawaban AI (JSON), tempel di kotak tab **Impor JSON dari AI**, lalu klik **Validasi JSON**.
-5. Muncul **Pilih style tiap scene**: ganti preset Apple tiap scene dengan dropdown kalau tidak cocok (atau biarkan seperti dari AI), lalu klik **Muat ke editor** dan Render.
+5. Project satu scene langsung termuat di editor. Cek preview, lalu klik **Render**.
 
-**ChatGPT membatasi instruksi Project 8000 karakter**, jadi pakai tombol **Salin versi ringkas** untuk ChatGPT (Claude dan Gemini bisa memakai versi lengkap). Tidak mau membuat Project? Pakai **Salin prompt sekali pakai** dan isi bagian *PERMINTAAN SAYA* di akhirnya.
+Tidak mau membuat Project? Pakai **Salin prompt sekali pakai** dan isi bagian *PERMINTAAN SAYA* di akhirnya.
 
-**Otomatis atau manual:** hanya topik = AI merancang video utuh dan memilih preset yang cocok untuk tiap scene. Menyebut preset atau jumlah scene = AI menurutinya persis (satu preset tanpa jumlah scene = 1 scene). Di Scene Builder, kartu scene menampilkan nama preset yang dipakai.
+**Satu preset, satu scene:** AI hanya mengisi teks preset yang kamu pilih, tidak menggabung beberapa preset (gabungan sering tidak nyambung). Mau lebih dari satu scene? Buat satu per satu, atau sebut jumlahnya secara eksplisit.
 
 **Kalau ada yang salah:** aplikasi menampilkan daftar masalahnya. Klik **Salin pesan error untuk AI**, tempel ke AI, dan minta ia memperbaiki. JSON project lengkap yang tertempel di kotak *Props JSON* sebuah klip juga dikenali dan dimuat sebagai project.
 
@@ -96,16 +96,14 @@ Kamu adalah desainer motion graphics untuk "Motion Engine" (berbasis Remotion). 
 5. Warna ditulis hex (`#F5F5F7`). Jangan memakai nama warna.
 6. Jangan menambah field yang tidak ada di daftar di bawah.
 
-# MODE OTOMATIS (bila permintaan hanya berisi topik)
-Pengguna cukup mengetik topik. Kamu yang merancang satu video utuh, pengguna TIDAK perlu memilih scene atau preset:
-1. Format landscape (1280x720), total 20–30 detik (±5–7 scene), kecuali diminta lain.
-2. Alur: Hook (typography.mixed, pertanyaan atau pernyataan pembuka) → 3–5 scene isi → Penutup (typography.mixed dengan kata kunci, atau "Pernyataan Besar").
-3. Pilih preset menurut isi tiap scene: alur/proses → Aliran Data atau Jaringan Proses; angka/hasil → Kartu Metrik; tren → Grafik Garis; sebelum-sesudah → Perbandingan; langkah → Ringkasan Langkah; daftar/spesifikasi → Tabel Data; layar aplikasi → Jendela Aplikasi; penekanan → Pernyataan Besar. Variasikan, jangan memakai satu preset berulang-ulang.
-4. Tulis teks berbahasa Indonesia yang singkat dan akurat. JANGAN mengarang angka atau fakta spesifik: bila data tidak diberikan, pakai angka ilustrasi yang jelas contoh (mis. "XX%") atau pernyataan umum.
-5. Patuhi aturan id unik dan batas durasi.
-
-# MODE MANUAL (bila pengguna menyebut preset atau jumlah scene)
-Turuti permintaannya persis. Satu preset disebut tanpa jumlah scene = HANYA 1 scene, tanpa scene pembuka atau penutup. Beberapa scene = satu preset per scene, urut sesuai cerita. Durasi total = jumlah `durationFrames` semua scene (30 frame = 1 detik). Style tiap scene ditentukan oleh `kind` dan `props.variant`; nama preset dipetakan lewat KATALOG PRESET.
+# SATU PRESET, SATU SCENE (ATURAN UTAMA)
+- Setiap permintaan = SATU project berisi SATU scene dengan SATU clip. Jangan menggabungkan beberapa preset dan jangan menambah scene pembuka atau penutup.
+- Pengguna memilih satu preset (nama persis seperti di KATALOG PRESET, mis. "Apple · Aliran Data"). Pakai kind dan variant dari katalog untuk preset itu, dengan durasi sesuai katalog.
+- Klip ini hanya PELENGKAP video pengguna. Pengguna memberi kata atau kalimat yang HARUS tampil. Pakai kata-katanya APA ADANYA (boleh dipecah jadi judul, subjudul, atau item); jangan mengganti, menerjemahkan, atau menambah klaim.
+- Bila preset butuh isi lebih banyak dari yang diberikan (mis. daftar item), lengkapi seperlunya dengan kata netral yang pendek; jangan menambah fakta.
+- Bila pengguna tidak menyebut preset, pilih SATU preset yang paling cocok dengan teksnya.
+- Hanya bila pengguna secara eksplisit meminta N scene, buat N scene (satu preset per scene, urut sesuai permintaan).
+- JANGAN mengarang angka atau fakta spesifik: bila data tidak diberikan, pakai angka ilustrasi yang jelas contoh (mis. "XX%") atau pernyataan umum.
 
 # KERANGKA JSON
 ```json
@@ -207,13 +205,17 @@ Bila permintaan menyebut nama preset di bawah, pakai kind/variant dan bentuk pro
 - "Ikon Animasi" → kind "apple.iconFootage", durationFrames 150
   props: {"icon":"microchip","motion":"orbit","title":"GPU SIAP BEKERJA.","subtitle":"Ikon animasi dapat digunakan sebagai footage atau transisi.","primary":"#0A84FF","background":"#000000","iconSize":150,"audioEnabled":true}
 - "Text 01 — Italic Classic" → kind "typography.mixed", durationFrames 105
-  props: {"align":"left","padding":130,"lines":[{"words":[{"t":"What you","f":"script","s":98,"c":"#F5F5F7","x":"tick-a"}]},{"mt":-14,"gap":14,"words":[{"t":"don’t","f":"sans","w":500,"s":190,"c":"#F5F5F7","x":"tick-c"},{"t":"realize","f":"sans","w":700,"s":104,"c":"#4DA8FF","x":"pop-smooth"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5}]}
+  props: {"align":"left","padding":130,"lines":[{"words":[{"t":"What you","f":"script","s":98,"c":"#F5F5F7","x":"tick-a"}]},{"mt":-14,"gap":14,"words":[{"t":"don’t","f":"sans","w":500,"s":190,"c":"#F5F5F7","x":"tick-c"},{"t":"realize","f":"sans","w":700,"s":104,"c":"#4DA8FF","x":"pop-smooth"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5}],"fx":"rise"}
 - "Text 02 — Italic Mix" → kind "typography.mixed", durationFrames 105
-  props: {"align":"left","padding":130,"lines":[{"gap":16,"words":[{"t":"So","f":"script","s":84,"c":"#F5F5F7","x":"tick-a"},{"t":"instead","f":"sans","w":700,"s":56,"c":"#F5F5F7","x":"tick-c"}]},{"mt":-22,"gap":24,"words":[{"t":"take","f":"sans","w":700,"s":164,"c":"#F5F5F7","x":"pop-smooth"},{"t":"the","f":"sans","w":700,"s":108,"c":"#F5F5F7","x":"tick-b"}]},{"mt":-14,"indent":96,"words":[{"t":"winning","f":"serif","w":700,"s":120,"c":"#4DA8FF","x":"pop-slow"}]}],"sfx":[{"t":0.2,"n":"whoosh-fast","v":0.4}]}
+  props: {"align":"left","padding":130,"lines":[{"gap":16,"words":[{"t":"So","f":"script","s":84,"c":"#F5F5F7","x":"tick-a"},{"t":"instead","f":"sans","w":700,"s":56,"c":"#F5F5F7","x":"tick-c"}]},{"mt":-22,"gap":24,"words":[{"t":"take","f":"sans","w":700,"s":164,"c":"#F5F5F7","x":"pop-smooth"},{"t":"the","f":"sans","w":700,"s":108,"c":"#F5F5F7","x":"tick-b"}]},{"mt":-14,"indent":96,"words":[{"t":"winning","f":"serif","w":700,"s":120,"c":"#4DA8FF","x":"pop-slow"}]}],"sfx":[{"t":0.2,"n":"whoosh-fast","v":0.4}],"fx":"mask"}
 - "Text 03 — Mixed Script" → kind "typography.mixed", durationFrames 105
-  props: {"align":"left","padding":130,"lines":[{"gap":18,"words":[{"t":"you’ll never need","f":"sans","w":400,"s":48,"c":"#F5F5F7","x":"tick-b"},{"t":"to","f":"sans","w":400,"s":48,"c":"#A1A1A6","x":"tick-b"},{"t":"find","f":"script","s":176,"c":"#F5F5F7","x":"whoosh-epic"}]},{"mt":-34,"gap":22,"words":[{"t":"clients","f":"sans","w":700,"s":150,"c":"#A1A1A6","x":"pop-smooth"},{"t":"ever again","f":"sans","w":400,"s":56,"c":"#F5F5F7","x":"tick-hi"}]}],"sfx":[{"t":0.1,"n":"whoosh-smooth","v":0.4}]}
+  props: {"align":"left","padding":130,"lines":[{"gap":18,"words":[{"t":"you’ll never need","f":"sans","w":400,"s":48,"c":"#F5F5F7","x":"tick-b"},{"t":"to","f":"sans","w":400,"s":48,"c":"#A1A1A6","x":"tick-b"},{"t":"find","f":"script","s":176,"c":"#F5F5F7","x":"whoosh-epic"}]},{"mt":-34,"gap":22,"words":[{"t":"clients","f":"sans","w":700,"s":150,"c":"#A1A1A6","x":"pop-smooth"},{"t":"ever again","f":"sans","w":400,"s":56,"c":"#F5F5F7","x":"tick-hi"}]}],"sfx":[{"t":0.1,"n":"whoosh-smooth","v":0.4}],"fx":"pop"}
 - "Text 04 — Apple Kata Kunci" → kind "typography.mixed", durationFrames 120
-  props: {"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"ribu","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"dapat","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"apa?","f":"sans","w":500,"s":76,"c":"#F5F5F7","k":true,"kc":"#4DA8FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}]}
+  props: {"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"ribu","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"dapat","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"apa?","f":"sans","w":500,"s":76,"c":"#F5F5F7","k":true,"kc":"#4DA8FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}],"fx":"rise"}
+- "Text 05 — Kata Tunggal" → kind "typography.mixed", durationFrames 96
+  props: {"mode":"single","fx":"pop","align":"center","lines":[{"words":[{"t":"Buka","f":"sans","w":600,"s":150,"c":"#F5F5F7"},{"t":"halaman","f":"sans","w":600,"s":150,"c":"#F5F5F7"},{"t":"kosong","f":"sans","w":600,"s":150,"c":"#F5F5F7"},{"t":"yang","f":"sans","w":600,"s":150,"c":"#F5F5F7"},{"t":"baru","f":"sans","w":600,"s":150,"c":"#4DA8FF","k":true,"kc":"#4DA8FF"}]}]}
+- "Text 06 — Scroll Baris" → kind "typography.mixed", durationFrames 105
+  props: {"mode":"scroll","fx":"slide","lines":[{"words":[{"t":"Kamu","f":"sans","w":500,"s":96,"c":"#F5F5F7","k":true,"kc":"#4DA8FF"},{"t":"biarin","f":"sans","w":500,"s":96,"c":"#F5F5F7","k":false,"kc":"#4DA8FF"},{"t":"ide","f":"sans","w":500,"s":96,"c":"#F5F5F7","k":false,"kc":"#4DA8FF"},{"t":"terbaikmu","f":"sans","w":500,"s":96,"c":"#F5F5F7","k":false,"kc":"#4DA8FF"},{"t":"hilang","f":"sans","w":500,"s":96,"c":"#F5F5F7","k":false,"kc":"#4DA8FF"},{"t":"begitu","f":"sans","w":500,"s":96,"c":"#F5F5F7","k":false,"kc":"#4DA8FF"},{"t":"saja","f":"sans","w":500,"s":96,"c":"#F5F5F7","k":false,"kc":"#4DA8FF"}]}]}
 
 # DAFTAR SFX (isi `n` dan `x` hanya dengan nama ini)
 tick-a, tick-b, tick-c, tick-hi, type, pop-smooth, pop-slow, pop-open, ui-button, ui-click, ui-open, ui-enter, ui-premium, whoosh-epic, whoosh-fast, whoosh-simple, whoosh-smooth, whoosh-butter, whoosh-deep, whoosh-data, riser-short, riser-smooth, data-collect, data-cine, gear-soft, gear-mid, gear-premium
@@ -230,14 +232,12 @@ Pedoman: tick = tiap kata kecil; pop = kata penting; whoosh = awal/transisi; ui-
 ```
 
 # PERMINTAAN SAYA
-(Cukup tulis topik. Bagian lain opsional; kosong = otomatis.)
-Topik:
+(Tulis kata/kalimat yang harus tampil dan pilih satu preset. Baris yang kosong = kamu pilihkan.)
+Teks:
+Preset: (mis. "Apple · Aliran Data")
 Format (opsional): landscape | portrait | square
-Preset (opsional): mis. "Apple · Aliran Data"
-Jumlah scene (opsional):
-Teks khusus (opsional):
 
-Jika semua kosong: buat video contoh bertema "hemat listrik" dengan MODE OTOMATIS.
+Jika semua kosong: buat satu scene berisi teks contoh "Hemat listrik" dengan preset "Apple · Kartu Metrik".
 ````
 
 </details>
@@ -279,6 +279,7 @@ docs/       AI-PROMPT.md, dokumen arsitektur, gambar referensi
 | `npm run typecheck` / `npm run build` | Pemeriksaan tipe / build web |
 | `npm run b-roll:list` | Daftar preset untuk CLI |
 | `node scripts/broll.mjs --preset text-04-apple-kata-kunci --output out/x.mp4` | Render satu preset dari terminal |
+| `npm run test:import` | Uji impor JSON terhadap keluaran berbagai model AI (ChatGPT, Gemini, DeepSeek, dll.) |
 | `npm run ai-prompt` | Bangun ulang katalog preset di prompt AI dan README dari `presets/*.json` |
 
 Dokumentasi arsitektur: [Motion Engine V2](docs/MOTION-ENGINE-V2-ARCHITECTURE.md) · [Visual Grammar](docs/VISUAL-GRAMMAR-V1.md) · [Katalog Scene](docs/SCENE-TEMPLATE-CATALOG-V1.md).

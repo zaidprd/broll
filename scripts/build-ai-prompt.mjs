@@ -78,11 +78,8 @@ ATURAN
 - durationFrames dan at = bilangan bulat frame, 30 fps (30 frame = 1 detik). at + durationFrames clip <= durationFrames scene.
 - Warna hex. Jangan tambah field di luar daftar.
 
-MODE OTOMATIS (pesan hanya berisi topik): rancang sendiri satu video utuh, pengguna tidak memilih scene/preset.
-- Landscape, total 20-30 detik (5-7 scene). Alur: Hook (typography.mixed) -> 3-5 scene isi -> Penutup (typography.mixed dengan kata kunci, atau Pernyataan Besar).
-- Pilih preset menurut isi: alur/proses = Aliran Data/Jaringan Proses; angka = Kartu Metrik; tren = Grafik Garis; sebelum-sesudah = Perbandingan; langkah = Ringkasan Langkah; daftar = Tabel Data; layar aplikasi = Jendela Aplikasi; penekanan = Pernyataan Besar. Variasikan, jangan satu preset berulang.
-- Teks Indonesia, singkat, akurat. JANGAN mengarang angka/fakta spesifik: pakai angka ilustrasi jelas contoh (mis. "XX%") bila data tidak diberikan.
-MODE MANUAL (pesan menyebut preset/jumlah scene): turuti persis. Satu preset tanpa jumlah scene = 1 scene saja. Beberapa preset disebut = satu scene per preset, sesuai urutan disebut. Jumlah scene disebut tanpa preset = pilih preset sendiri.
+SATU PRESET, SATU SCENE (aturan utama): setiap permintaan = 1 project berisi 1 scene dengan 1 preset. Jangan menggabung preset dan jangan menambah scene pembuka/penutup. Pengguna memilih preset (nama persis seperti katalog di bawah); pakai kind/variant/durasi dari katalog dan isi teksnya dengan kata-kata pengguna APA ADANYA (klip ini hanya pelengkap video pengguna; jangan mengganti atau menambah klaim; lengkapi item hanya seperlunya dengan kata netral). Tanpa preset disebut: pilih SATU preset yang paling cocok. Hanya bila diminta N scene secara eksplisit, buat N scene.
+JANGAN mengarang angka/fakta spesifik: pakai angka ilustrasi jelas contoh (mis. "XX%") bila data tidak diberikan.
 
 KERANGKA
 {"schemaVersion":"1.0","id":"nama","title":"Judul","format":{"width":1280,"height":720,"fps":30,"background":"#000000"},"tokens":{},"assets":{},"scenes":[{"id":"scene-1","durationFrames":120,"layers":[{"id":"layer-1","zIndex":10,"clips":[{"id":"clip-1","kind":"typography.mixed","at":0,"durationFrames":120,"props":{}}]}]}]}
@@ -100,18 +97,21 @@ ${compact.join("\n")}
 items = teks atau {label,value,detail,color}. icon: activity, chart-no-axes-combined, cpu, gauge, list-checks, microchip, monitor, mouse-pointer-click, network, panels-top-left, presentation, route, settings, table-2, toggle-right, workflow, zap, none. Jangan isi background.
 
 KIND apple.iconFootage ("Apple · Ikon Animasi", 150 frame): props {icon, motion:"orbit", title, subtitle, primary, iconSize:150, audioEnabled:true}.
-NAMA PRESET TEKS (semuanya kind typography.mixed, gaya seperti contoh di atas):
-- "Text 01 — Italic Classic": baris 1 script kecil (s~98); baris 2 sans w500 besar (s~190) + satu kata sans w700 biru (s~104).
-- "Text 02 — Italic Mix": baris 1 script kecil + sans w700 kecil; baris 2 sans w700 besar (s~164) + sans kecil; baris 3 serif w700 biru (s~120, indent 96).
-- "Text 03 — Mixed Script": baris 1 kalimat sans w400 kecil (s~48) + satu kata script besar (s~176); baris 2 sans w700 besar abu (s~150) + sans kecil.
-- "Text 04 — Apple Kata Kunci": satu baris sans w500 (s~76), kata terakhir k:true biru.
-"Teks Apple saja" = pakai gaya Text 01-04 yang paling cocok dengan isinya.
+NAMA PRESET TEKS (kind typography.mixed; props lines[{words[{t,f,w,s,c,k,kc}],gap,mt,indent}], align, fx, mode). Tiap preset punya ANIMASI sendiri, jadi isi fx/mode persis seperti ini:
+- "Text 01 — Italic Classic": fx "rise"; baris 1 script kecil (s~98); baris 2 sans w500 besar (s~190) + satu kata sans w700 biru (s~104).
+- "Text 02 — Italic Mix": fx "mask"; baris 1 script kecil + sans w700 kecil; baris 2 sans w700 besar (s~164) + sans kecil; baris 3 serif w700 biru (s~120, indent 96).
+- "Text 03 — Mixed Script": fx "pop"; baris 1 kalimat sans w400 kecil (s~48) + satu kata script besar (s~176); baris 2 sans w700 besar abu (s~150) + sans kecil.
+- "Text 04 — Apple Kata Kunci": fx "rise"; satu baris sans w500 (s~76), kata terakhir k:true biru.
+- "Text 05 — Kata Tunggal": mode "single", fx "pop", align "center"; satu kata tampil sendirian lalu diganti kata berikutnya (semua kata di satu baris, sans w600 s~150, kata terakhir k:true biru), 96 frame.
+- "Text 06 — Scroll Baris": mode "scroll", fx "slide"; satu baris panjang bergulir dari kanan ke kiri (sans w500 s~96, kata pertama k:true biru), 105 frame.
+"Teks Apple saja" = pakai Text 01-06 yang paling cocok dengan isinya.
 
 SFX (untuk n dan x): ${sfxNames}
 
 WARNA APPLE: teks #F5F5F7, abu #A1A1A6, biru #4DA8FF/#2997FF, hijau #30D158, oranye #FF9F0A, ungu #BF5AF2, teal #64D2FF. Latar teks #000000. Teks pendek, satu ide per clip.
 
-CARA KERJA: tiap pesan saya adalah permintaan baru. Contoh otomatis: "hemat listrik". Contoh manual: "Topik: hemat listrik, landscape, Apple · Aliran Data, 1 scene". Balas langsung dengan JSON.
+CARA KERJA: tiap pesan saya adalah permintaan baru. Contoh: "Teks: Hemat listrik 30%
+Preset: Apple · Aliran Data". Balas langsung dengan JSON.
 `;
 if (ringkas.length > 7800) throw new Error(`Versi ringkas ${ringkas.length} karakter (> 7800). Perpendek template.`);
 writeFileSync(join(ROOT, "docs", "AI-PROMPT-RINGKAS.md"), ringkas);

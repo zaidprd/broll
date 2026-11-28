@@ -13,7 +13,7 @@ type Word = { t: string; f?: "sans" | "script" | "serif"; w?: number; s: number;
 type Line = { words: Word[]; gap?: number; indent?: number; mt?: number };
 
 export type MixedTypeProps = {
-  props: { lines: Line[]; align?: "left" | "center"; padding?: number; offsetY?: number; sfx?: boolean | SfxCue[] };
+  props: { lines: Line[]; align?: "left" | "center"; padding?: number; offsetY?: number; sfx?: boolean | SfxCue[]; mode?: "build" | "single" | "scroll"; fx?: "rise" | "pop" | "slide" | "mask" };
   durationInFrames: number;
   audioEnabled?: boolean;
   sfxVolume?: number;
@@ -29,6 +29,18 @@ const BLUR = 6;
 const GREY = "#737378";
 const KEY_FROM = 1.3;
 const KEY_TO = 2.5;
+
+type Fx = NonNullable<MixedTypeProps["props"]["fx"]>;
+const easeOutBack = (x: number) => { const c = 1.9; const t = Math.min(1, Math.max(0, x)) - 1; return 1 + (c + 1) * t * t * t + c * t * t; };
+// Gaya masuk tiap kata: rise = naik + blur (Apple-Ion), pop = membesar dengan pantulan, slide = geser dari kiri, mask = terbuka dari bawah.
+function fxStyle(fx: Fx, p: number): React.CSSProperties {
+  switch (fx) {
+    case "pop": return { transform: `scale(${0.55 + 0.45 * easeOutBack(p)})`, filter: p < 1 ? `blur(${((1 - p) * 4).toFixed(2)}px)` : undefined };
+    case "slide": return { transform: `translateX(${(1 - p) * -70}px)`, filter: p < 1 ? `blur(${((1 - p) * 5).toFixed(2)}px)` : undefined };
+    case "mask": return { transform: `translateY(${(1 - p) * 0.45}em)`, clipPath: p < 1 ? `inset(${(1 - p) * 100}% -20% -20% -20%)` : undefined };
+    default: return { transform: `translateY(${(1 - p) * RISE}px)`, filter: p < 1 ? `blur(${((1 - p) * BLUR).toFixed(2)}px)` : undefined };
+  }
+}
 
 const easeOutQuart = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
 
@@ -68,6 +80,63 @@ export const MixedType: React.FC<MixedTypeProps> = ({ props, durationInFrames, a
   const defaultCues: SfxCue[] = [{ t: START, n: "whoosh-smooth", v: 0.35 }, { t: START + Math.max(0, totalWords - 1) * perWord + 0.1, n: "pop-smooth", v: 0.4 }];
   const cues: SfxCue[] = Array.isArray(props.sfx) ? [...props.sfx, ...wordCues] : wordCues.length ? wordCues : defaultCues;
 
+  const fx: Fx = props.fx ?? "rise";
+  const flat = lines.flatMap((l) => l.words);
+  const wordStyle = (word: Word, p: number, forceBase?: boolean): React.CSSProperties => {
+    const isScript = word.f === "script";
+    const base = word.c ?? "#F5F5F7";
+    let color = mixColor(GREY, base, p);
+    if (word.k) {
+      const keyAmount = 1 - Math.min(1, Math.max(0, (time - KEY_FROM) / (KEY_TO - KEY_FROM)));
+      color = mixColor(base, word.kc ?? "#4DA8FF", forceBase ? 1 : keyAmount * p);
+    }
+    return {
+      fontFamily: getFontFamily(FONT_KEY[word.f ?? "sans"]), fontWeight: isScript ? 400 : word.w ?? 500, fontSize: word.s, lineHeight: 1,
+      letterSpacing: isScript ? "-0.01em" : word.s > 100 ? "-0.045em" : "-0.02em", color, opacity: p * (word.o ?? 1), display: "inline-block", whiteSpace: "nowrap",
+      ...fxStyle(fx, p),
+    };
+  };
+
+  if (props.mode === "single") {
+    // Satu kata pada satu waktu, di tengah; kata sebelumnya diganti (gaya Kata-Tunggal).
+    const slot = Math.max(0.28, Math.min(0.7, ((durationInFrames / fps) - START - 0.5) / Math.max(1, flat.length)));
+    const idx = Math.min(flat.length - 1, Math.max(0, Math.floor((time - START) / slot)));
+    const word = flat[idx];
+    const local = (time - START - idx * slot) / Math.min(slot, 0.4);
+    const p = easeOutQuart(local);
+    const sizeFit = Math.min(1, (width - 160) / Math.max(1, word.s * 0.55 * word.t.length));
+    const cuesSingle: SfxCue[] = flat.map((w, i) => ({ t: START + i * slot, n: w.x ?? (i === flat.length - 1 ? "pop-smooth" : "tick-b"), v: 0.45 }));
+    return (
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", transform: `translateY(${offsetY}px)`, opacity: exit }}>
+        <SfxCues cues={Array.isArray(props.sfx) ? props.sfx : cuesSingle} enabled={audioEnabled && props.sfx !== false} volume={sfxVolume / 0.7} />
+        <div style={{ transform: `scale(${sizeFit})` }}><span style={wordStyle({ ...word, c: word.c ?? "#F5F5F7" }, p, idx === flat.length - 1 ? false : true)}>{word.t}</span></div>
+      </div>
+    );
+  }
+
+  if (props.mode === "scroll") {
+    // Satu baris yang bergulir dari kanan ke kiri; kata muncul bergantian (gaya Scroll-Ion).
+    const rowW = flat.reduce((n, w) => n + w.s * (w.f === "script" ? 0.42 : 0.5) * w.t.length, 0) + (flat.length - 1) * 24;
+    const view = width - pad * 2;
+    const travel = Math.max(0, rowW - view);
+    const dur = Math.max(0.5, durationInFrames / fps - 0.5);
+    const prog = interpolate(time, [START, START + dur], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    const slide = easeOutQuart((time - START) / 0.7);
+    const x = (1 - slide) * width * 0.35 - prog * travel;
+    const cuesScroll: SfxCue[] = [{ t: START, n: "whoosh-smooth", v: 0.35 }, ...flat.map((w, i) => ({ t: START + (i * dur) / Math.max(1, flat.length) * 0.8, n: w.x ?? "tick-b", v: 0.35 }))];
+    return (
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", paddingLeft: pad, overflow: "hidden", opacity: exit, transform: `translateY(${offsetY}px)` }}>
+        <SfxCues cues={Array.isArray(props.sfx) ? props.sfx : cuesScroll} enabled={audioEnabled && props.sfx !== false} volume={sfxVolume / 0.7} />
+        <div style={{ display: "flex", alignItems: "baseline", gap: 24, whiteSpace: "nowrap", transform: `translateX(${x}px)` }}>
+          {flat.map((word, i) => {
+            const p = easeOutQuart((time - START - (i * dur * 0.8) / Math.max(1, flat.length)) / 0.45);
+            return <span key={i} style={wordStyle(word, p)}>{word.t}</span>;
+          })}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{
       position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center",
@@ -80,23 +149,8 @@ export const MixedType: React.FC<MixedTypeProps> = ({ props, durationInFrames, a
         <div key={li} style={{ display: "flex", alignItems: "baseline", gap: line.gap ?? 22, marginTop: line.mt ?? 0, paddingLeft: line.indent ?? 0, whiteSpace: "nowrap" }}>
           {line.words.map((word, wi) => {
             const p = easeOutQuart((time - START - index++ * perWord) / perWord);
-            const family = getFontFamily(FONT_KEY[word.f ?? "sans"]);
-            const isScript = word.f === "script";
-            const base = word.c ?? "#F5F5F7";
-            let color = mixColor(GREY, base, p);
-            if (word.k) {
-              const keyAmount = 1 - Math.min(1, Math.max(0, (time - KEY_FROM) / (KEY_TO - KEY_FROM)));
-              color = mixColor(base, word.kc ?? "#4DA8FF", keyAmount * p);
-            }
             return (
-              <span key={wi} style={{
-                fontFamily: family, fontWeight: isScript ? 400 : word.w ?? 500, fontSize: word.s, lineHeight: 1,
-                letterSpacing: isScript ? "-0.01em" : word.s > 100 ? "-0.045em" : "-0.02em",
-                color, opacity: p * (word.o ?? 1),
-                transform: `translateY(${(1 - p) * RISE}px)`,
-                filter: p < 1 ? `blur(${((1 - p) * BLUR).toFixed(2)}px)` : undefined,
-                display: "inline-block",
-              }}>{word.t}</span>
+              <span key={wi} style={wordStyle(word, p)}>{word.t}</span>
             );
           })}
         </div>

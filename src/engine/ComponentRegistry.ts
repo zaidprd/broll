@@ -101,6 +101,8 @@ const mixedProps = z.object({
   align: z.enum(["left", "center"]).optional(),
   padding: z.number().optional(),
   offsetY: z.number().optional(),
+  mode: z.enum(["build", "single", "scroll"]).optional(),
+  fx: z.enum(["rise", "pop", "slide", "mask"]).optional(),
   sfx: z.union([z.boolean(), z.array(z.object({ t: z.number().min(0), n: z.string(), v: z.number().min(0).max(1).optional() }))]).optional(),
 });
 

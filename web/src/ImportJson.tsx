@@ -3,6 +3,16 @@ import aiPrompt from "../../docs/AI-PROMPT.md?raw";
 import { parseMotionProject } from "../../src/engine/MotionSchema";
 import { validateMotionProject } from "../../src/engine/MotionValidator";
 
+const cleanPrompt = (text: string) => text.replace(/<!--[\s\S]*?-->\n?/g, "").trim();
+
+// Versi instruksi tetap (untuk Project Claude / Project atau GPT ChatGPT / Gem Gemini): tanpa bagian permintaan.
+const projectInstructions = (text: string) => {
+  const body = cleanPrompt(text);
+  const at = body.indexOf("# PERMINTAAN SAYA");
+  const base = at >= 0 ? body.slice(0, at).trim() : body;
+  return `${base}\n\n# CARA KERJA\nSetiap pesan saya berikutnya adalah permintaan baru (topik, format, gaya/preset, jumlah scene). Balas LANGSUNG dengan SATU JSON MotionProject sesuai aturan di atas, tanpa penjelasan. Jangan bertanya balik; bila kurang lengkap, buat asumsi yang masuk akal.\nContoh pesan: "Topik: hemat listrik, landscape, Apple · Aliran Data, 3 scene".\n`;
+};
+
 type Result = { ok: true; project: any; warnings: string[] } | { ok: false; errors: string[] };
 
 // Terima JSON mentah ataupun jawaban AI yang dibungkus ```json ... ```.
@@ -56,8 +66,8 @@ export default function ImportJson({ onLoad }: { onLoad: (project: any) => void 
       <p className="import-lead">Minta AI apa saja (ChatGPT, Claude, Gemini, dll.) membuatkan project, tempel hasilnya di sini, lalu render.</p>
       <ol className="import-steps">
         <li>
-          <b>Salin prompt</b> dan tempel ke AI favoritmu. Ganti bagian <i>PERMINTAAN SAYA</i> di akhir prompt dengan keinginanmu.
-          <div className="import-actions"><button className="render-button" onClick={() => copy(aiPrompt, "Prompt disalin")}>Salin prompt untuk AI</button>{copied && <span className="import-copied">{copied}</span>}</div>
+          <b>Sekali saja:</b> salin <i>instruksi untuk Project</i> dan simpan sebagai instruksi tetap di Project Claude, Project/GPT ChatGPT, atau Gem Gemini. Setelah itu tiap video baru cukup ketik topik, misalnya <i>"Topik: hemat listrik, landscape, Apple · Aliran Data, 3 scene"</i>. Tidak mau membuat Project? Pakai <i>prompt sekali pakai</i> dan isi bagian PERMINTAAN SAYA di akhirnya.
+          <div className="import-actions"><button className="render-button" onClick={() => copy(projectInstructions(aiPrompt), "Instruksi disalin — tempel di Project/GPT/Gem")}>Salin instruksi untuk Project (disarankan)</button><button className="render-folder" onClick={() => copy(cleanPrompt(aiPrompt), "Prompt lengkap disalin")}>Salin prompt sekali pakai</button>{copied && <span className="import-copied">{copied}</span>}</div>
         </li>
         <li><b>Tempel jawaban AI</b> (JSON) di kotak berikut.</li>
         <li><b>Validasi &amp; muat</b>. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>

@@ -6,7 +6,7 @@ import "./brand-ui.css";
 import "./apple-theme.css";
 import LivePreview from "./LivePreview";
 import RenderPanel, { type RenderJobView } from "./RenderPanel";
-import ImportJson from "./ImportJson";
+import ImportJson, { validateProjectText } from "./ImportJson";
 
 type Clip = { id: string; kind: string; at: number; durationFrames: number; enter?: { preset: string; durationFrames: number }; props: Record<string, any> };
 type Layer = { id: string; zIndex: number; clips: Clip[] };
@@ -156,7 +156,19 @@ export default function App() {
     updateProject((current) => { const scene = current.scenes[sceneIndex]; const layer = scene.layers[0]; const newClip = clipDefaults(kind, layer.clips.length + 1); if (mediaAsset) newClip.props.asset = mediaAsset.id; layer.clips.push(newClip); setClipId(newClip.id); return current; });
   }
   function deleteClip(id: string) { updateProject((current) => { current.scenes[sceneIndex].layers.forEach((layer) => { layer.clips = layer.clips.filter((item) => item.id !== id); }); return current; }); setClipId(null); }
-  function updatePropsJson(value: string) { if (!selectedClip) return; try { updateSelectedClip({ props: JSON.parse(value) }); setError(null); } catch { setError("Props harus JSON valid."); } }
+  function updatePropsJson(value: string) {
+    if (!selectedClip) return;
+    let parsed: any;
+    try { parsed = JSON.parse(value); } catch { setError("Props JSON belum valid. Periksa tanda kutip, koma, dan kurung."); return; }
+    // Salah tempat tempel: JSON project lengkap (dari AI) masuk ke kotak props klip. Muat sebagai project.
+    if (parsed && typeof parsed === "object" && parsed.schemaVersion && Array.isArray(parsed.scenes)) {
+      const result = validateProjectText(value);
+      if (result.ok) { loadProject(result.project); setTab("builder"); setError(null); setStatus("Itu JSON project lengkap, jadi dimuat sebagai project (bukan props klip). Lain kali tempel di tab Impor JSON dari AI."); }
+      else setError("Itu JSON project lengkap tetapi belum valid:\n" + result.errors.slice(0, 6).join("\n"));
+      return;
+    }
+    try { updateSelectedClip({ props: parsed }); setError(null); } catch { setError("Props JSON belum valid."); }
+  }
   const projectAssets = Object.entries(project.assets).map(([id, asset]: [string, any]) => ({ id, ...asset })) as Array<{ id: string; type: "image" | "video"; src: string; label: string }>;
 
   async function uploadAsset(file: File) {

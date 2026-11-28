@@ -17,6 +17,7 @@
     "ui": "concurrently -n API,WEB -c yellow,green \"npm run ui:api\" \"npm run ui:web\"",
     "build": "npm run typecheck && npm run web:build",
     "typecheck": "tsc --noEmit",
+    "ai-prompt": "node scripts/build-ai-prompt.mjs",
     "web:build": "npm --prefix web run build"
   },
   "dependencies": {

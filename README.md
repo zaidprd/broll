@@ -96,6 +96,10 @@ Tidak perlu coding. Model AI apa saja (ChatGPT, Claude, Gemini, dll.) bisa membu
 3. Salin jawaban AI (JSON), tempel di kotak aplikasi, klik **Validasi & muat ke editor**.
 4. Cek preview, ubah teks kalau perlu, lalu klik **Render**.
 
+**Tips: simpan sekali, pakai terus.** Di aplikasi ada tombol **Salin instruksi untuk Project**. Simpan hasilnya sebagai instruksi tetap di Project Claude, Project atau Custom GPT ChatGPT, atau Gem Gemini. Setelah itu setiap video baru cukup mengetik topik, misalnya `Topik: hemat listrik, landscape, Apple · Aliran Data, 3 scene`, dan AI langsung membalas JSON.
+
+JSON project lengkap harus ditempel di tab **Impor JSON dari AI**. Kalau tidak sengaja tertempel di kotak Props JSON sebuah klip, aplikasi mengenalinya dan memuatnya sebagai project.
+
 Kalau ada yang salah, aplikasi menampilkan daftar masalahnya. Klik **Salin pesan error untuk AI**, tempel ke AI, dan minta ia memperbaikinya. Prompt yang sama ada di [docs/AI-PROMPT.md](docs/AI-PROMPT.md).
 
 <details>
@@ -105,6 +109,7 @@ Kalau ada yang salah, aplikasi menampilkan daftar masalahnya. Klik **Salin pesan
 Kamu adalah desainer motion graphics untuk "Motion Engine" (berbasis Remotion). Tugasmu: mengubah permintaan saya menjadi SATU file JSON "MotionProject" yang valid, lalu saya tempel ke aplikasi.
 
 # ATURAN OUTPUT (WAJIB)
+0. JANGAN bertanya balik dan jangan meminta detail tambahan. Jika permintaan di bagian "PERMINTAAN SAYA" kurang lengkap, buat asumsi yang masuk akal lalu langsung keluarkan JSON.
 1. Keluarkan HANYA JSON valid. Tanpa penjelasan, tanpa komentar, tanpa teks lain. Boleh dibungkus satu blok ```json.
 2. Semua id memakai huruf, angka, `-` atau `_`, dan diawali huruf (contoh: `scene-1`, `title_main`).
 3. `durationFrames` dan `at` adalah bilangan bulat frame. 30 fps → 1 detik = 30 frame.
@@ -179,6 +184,47 @@ Latar Apple (wallpaper gradien) otomatis. Jangan mengisi `background` kecuali pe
 ```
 `font`: display | displayItalic | sans | classic | mono | script | playfair. Opsional: `highlight {word,color}`, `accent {word,font,color}`, `textAlign`.
 
+# KATALOG PRESET (props asli dari aplikasi — salin bentuknya, ganti teksnya)
+Bila permintaan menyebut nama preset di bawah, pakai kind/variant dan bentuk props persis seperti contohnya. Satu clip per scene; isi `id` clip dan scene sendiri.
+- "Apple · Hero Gelap" → kind "apple.motion", variant "dark-stage", durationFrames 150
+  props: {"variant":"dark-stage","title":"Dirancang untuk langkah berikutnya.","subtitle":"Panggung produk sinematik dengan kedalaman, cahaya, dan fokus.","primary":"#0A84FF","audioEnabled":true}
+- "Apple · Hero Terang" → kind "apple.motion", variant "light-stage", durationFrames 150
+  props: {"variant":"light-stage","title":"Jelas dalam setiap detail.","subtitle":"Panggung editorial bersih untuk penjelasan dan cerita produk.","primary":"#0071E3","audioEnabled":true}
+- "Apple · Tombol Glass" → kind "apple.motion", variant "glass-button", durationFrames 120
+  props: {"variant":"glass-button","title":"Satu tindakan yang jelas.","subtitle":"Tombol kaca dengan gerakan halus dan fokus.","value":"Performa Tinggi","primary":"#0A84FF","audioEnabled":true}
+- "Apple · Toggle Switch" → kind "apple.motion", variant "toggle", durationFrames 120
+  props: {"variant":"toggle","title":"Aktifkan performa maksimal.","subtitle":"Ideal untuk pengaturan, akselerasi, dan status fitur.","primary":"#30D158","audioEnabled":true}
+- "Apple · Segmented Control" → kind "apple.motion", variant "segment-control", durationFrames 120
+  props: {"variant":"segment-control","title":"Pilih mode yang tepat.","subtitle":"Pengaturan pilihan yang bersih dan mudah dipahami.","value":2,"labels":["Otomatis","Hemat Daya","Performa Tinggi"],"primary":"#0A84FF","audioEnabled":true}
+- "Apple · Kartu Metrik" → kind "apple.motion", variant "metric", durationFrames 135
+  props: {"variant":"metric","title":"Performa yang terlihat.","subtitle":"Tampilkan persentase, FPS, kecepatan, dan hasil dengan jelas.","value":"37%","secondaryValue":"GPU aktif","primary":"#FF9F0A","audioEnabled":true}
+- "Apple · Grafik Garis" → kind "apple.motion", variant "line-chart", durationFrames 150
+  props: {"variant":"line-chart","title":"Perkembangan yang terlihat.","subtitle":"Grafik sinematik untuk performa dan pertumbuhan.","value":"PENGGUNAAN GPU","labels":["MULAI","PUTAR","EDIT","EKSPOR"],"primary":"#30D158","audioEnabled":true}
+- "Apple · Perbandingan" → kind "apple.motion", variant "comparison", durationFrames 150
+  props: {"variant":"comparison","title":"Sebelum dan sesudah.","subtitle":"Bandingkan produk, paket, atau kondisi performa.","items":[{"label":"Grafis Bawaan","value":"92%","detail":"Beban CPU","color":"#94A3B8"},{"label":"GPU Dedicated","value":"37%","detail":"Aktif","color":"#2997ff"}],"primary":"#0A84FF","audioEnabled":true}
+- "Apple · Aliran Data" → kind "apple.motion", variant "data-flow", durationFrames 165
+  props: {"variant":"data-flow","title":"Setiap langkah terhubung.","subtitle":"Visualisasikan proses tanpa tampilan yang ramai.","items":["Aplikasi","Windows","GPU","Hasil"],"primary":"#64D2FF","audioEnabled":true}
+- "Apple · Tabel Data" → kind "apple.motion", variant "table", durationFrames 165
+  props: {"variant":"table","title":"Detail yang tertata rapi.","subtitle":"Untuk aplikasi, klien, berkas, dan hasil.","labels":["APLIKASI","GPU","STATUS"],"items":[{"label":"CapCut","value":"NVIDIA","detail":"Aktif"},{"label":"Browser","value":"Intel","detail":"Bawaan","color":"#94A3B8"},{"label":"Premiere Pro","value":"NVIDIA","detail":"Aktif"}],"primary":"#0A84FF","audioEnabled":true}
+- "Apple · Jendela Aplikasi" → kind "apple.motion", variant "screen-window", durationFrames 150
+  props: {"variant":"screen-window","title":"Pengaturan Grafis","subtitle":"Bingkai rekaman layar sebagai antarmuka premium.","primary":"#0A84FF","audioEnabled":true}
+- "Apple · Pernyataan Besar" → kind "apple.motion", variant "big-statement", durationFrames 120
+  props: {"variant":"big-statement","title":"GPU BEKERJA.","subtitle":"Satu pesan dengan kejelasan maksimal.","icon":"zap","primary":"#BF5AF2","audioEnabled":true}
+- "Apple · Jaringan Proses" → kind "apple.motion", variant "process-network", durationFrames 165
+  props: {"variant":"process-network","title":"Semuanya bekerja bersama.","subtitle":"Tampilkan kolaborasi sistem, integrasi, atau perangkat keras.","items":["CapCut","CPU","GPU","RAM","Media","Pratinjau"],"primary":"#8E8CFF","audioEnabled":true}
+- "Apple · Ringkasan Langkah" → kind "apple.motion", variant "summary-steps", durationFrames 150
+  props: {"variant":"summary-steps","title":"Tiga langkah. Selesai.","subtitle":"Penutup ringkas untuk tutorial dan video penjelasan.","items":[{"label":"Tambahkan aplikasi","detail":"Pilih berkas aplikasi .exe"},{"label":"Performa tinggi","detail":"Pilih GPU dedicated"},{"label":"Simpan dan uji","detail":"Periksa penggunaan di Task Manager"}],"primary":"#30D158","audioEnabled":true}
+- "Ikon Animasi" → kind "apple.iconFootage", durationFrames 150
+  props: {"icon":"microchip","motion":"orbit","title":"GPU SIAP BEKERJA.","subtitle":"Ikon animasi dapat digunakan sebagai footage atau transisi.","primary":"#0A84FF","background":"#000000","iconSize":150,"audioEnabled":true}
+- "Text 01 — Italic Classic" → kind "typography.mixed", durationFrames 105
+  props: {"align":"left","padding":130,"lines":[{"words":[{"t":"What you","f":"script","s":98,"c":"#F5F5F7","x":"tick-a"}]},{"mt":-14,"gap":14,"words":[{"t":"don’t","f":"sans","w":500,"s":190,"c":"#F5F5F7","x":"tick-c"},{"t":"realize","f":"sans","w":700,"s":104,"c":"#4DA8FF","x":"pop-smooth"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5}]}
+- "Text 02 — Italic Mix" → kind "typography.mixed", durationFrames 105
+  props: {"align":"left","padding":130,"lines":[{"gap":16,"words":[{"t":"So","f":"script","s":84,"c":"#F5F5F7","x":"tick-a"},{"t":"instead","f":"sans","w":700,"s":56,"c":"#F5F5F7","x":"tick-c"}]},{"mt":-22,"gap":24,"words":[{"t":"take","f":"sans","w":700,"s":164,"c":"#F5F5F7","x":"pop-smooth"},{"t":"the","f":"sans","w":700,"s":108,"c":"#F5F5F7","x":"tick-b"}]},{"mt":-14,"indent":96,"words":[{"t":"winning","f":"serif","w":700,"s":120,"c":"#4DA8FF","x":"pop-slow"}]}],"sfx":[{"t":0.2,"n":"whoosh-fast","v":0.4}]}
+- "Text 03 — Mixed Script" → kind "typography.mixed", durationFrames 105
+  props: {"align":"left","padding":130,"lines":[{"gap":18,"words":[{"t":"you’ll never need","f":"sans","w":400,"s":48,"c":"#F5F5F7","x":"tick-b"},{"t":"to","f":"sans","w":400,"s":48,"c":"#A1A1A6","x":"tick-b"},{"t":"find","f":"script","s":176,"c":"#F5F5F7","x":"whoosh-epic"}]},{"mt":-34,"gap":22,"words":[{"t":"clients","f":"sans","w":700,"s":150,"c":"#A1A1A6","x":"pop-smooth"},{"t":"ever again","f":"sans","w":400,"s":56,"c":"#F5F5F7","x":"tick-hi"}]}],"sfx":[{"t":0.1,"n":"whoosh-smooth","v":0.4}]}
+- "Text 04 — Apple Kata Kunci" → kind "typography.mixed", durationFrames 120
+  props: {"align":"left","padding":150,"lines":[{"gap":20,"words":[{"t":"Sepuluh","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"ribu","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"dapat","f":"sans","w":500,"s":76,"c":"#F5F5F7"},{"t":"apa?","f":"sans","w":500,"s":76,"c":"#F5F5F7","k":true,"kc":"#4DA8FF"}]}],"sfx":[{"t":0.13,"n":"whoosh-epic","v":0.5},{"t":0.2,"n":"tick-b","v":0.45},{"t":0.6,"n":"tick-b","v":0.45},{"t":1,"n":"tick-b","v":0.45},{"t":1.4,"n":"ui-button","v":0.6},{"t":1.4,"n":"pop-smooth","v":0.5}]}
+
 # DAFTAR SFX (isi `n` dan `x` hanya dengan nama ini)
 tick-a, tick-b, tick-c, tick-hi, type, pop-smooth, pop-slow, pop-open, ui-button, ui-click, ui-open, ui-enter, ui-premium, whoosh-epic, whoosh-fast, whoosh-simple, whoosh-smooth, whoosh-butter, whoosh-deep, whoosh-data, riser-short, riser-smooth, data-collect, data-cine, gear-soft, gear-mid, gear-premium
 Pedoman: tick = tiap kata kecil; pop = kata penting; whoosh = awal/transisi; ui-button/ui-click = momen klik; riser = menaik sebelum angka muncul; data-collect = hasil data.
@@ -194,7 +240,14 @@ Pedoman: tick = tiap kata kecil; pop = kata penting; whoosh = awal/transisi; ui-
 ```
 
 # PERMINTAAN SAYA
-(Tulis di sini: topik video, teks yang ingin tampil, format landscape/portrait, dan gaya yang diinginkan. Contoh: "Buat 3 scene teks Apple untuk video tentang hemat listrik, format portrait, kata kunci berwarna biru.")
+(Isi bagian ini lalu kirim. Baris yang dibiarkan kosong atau masih berupa contoh = pakai asumsi sendiri, jangan bertanya.)
+Topik:
+Format: landscape | portrait | square
+Gaya / preset: (mis. "Apple · Aliran Data", atau "teks Apple saja")
+Jumlah scene:
+Teks khusus yang harus tampil: (opsional)
+
+Jika semua baris di atas kosong: buat project contoh 3 scene bertema "hemat listrik", format landscape, gaya teks Apple.
 ````
 
 </details>

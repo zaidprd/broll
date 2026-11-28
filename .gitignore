@@ -23,3 +23,7 @@ public/sfx-custom/*
 # Analisis/ekstraksi lokal dan pack audio mentah (jangan dipublikasikan)
 .analysis_frames/
 Sound Effects By Motionix_/
+
+# Konfigurasi MCP lokal + alat pribadi (jangan dipublikasikan)
+.mcp.json
+tools/obs-audio-mcp/

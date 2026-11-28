@@ -11,7 +11,6 @@ const RULES: Rule[] = [
   { icon: "pill", words: ["obat", "apotek", "resep", "vitamin", "suplemen", "medicine"] },
   { icon: "stethoscope", words: ["dokter", "medis", "klinik", "diagnosis", "periksa", "rumah sakit", "doctor"] },
   { icon: "heart-pulse", words: ["jantung", "kesehatan", "sehat", "detak", "olahraga", "health", "kebugaran", "fitness"] },
-  { icon: "lungs", words: ["napas", "pernapasan", "paru", "bernapas", "asma", "batuk"] },
   { icon: "brain", words: ["otak", "pikiran", "mental", "psikologi", "memori", "brain", "ai ", "kecerdasan"] },
   { icon: "thermometer", words: ["suhu", "demam", "panas tubuh", "temperatur", "iklim", "cuaca"] },
   { icon: "droplets", words: ["air", "cairan", "hujan", "minum", "banjir", "water", "tetes"] },
@@ -31,7 +30,7 @@ const RULES: Rule[] = [
   { icon: "plug", words: ["colokan", "stopkontak", "kabel listrik", "pln", "token listrik"] },
   { icon: "zap", words: ["listrik", "daya", "energi", "tenaga", "kilat", "power", "electric", "voltase", "watt"] },
   { icon: "sun", words: ["surya", "matahari", "solar", "terang", "siang", "panel surya"] },
-  { icon: "wind", words: ["angin", "udara", "polusi", "turbin", "ventilasi"] },
+  { icon: "wind", words: ["angin", "napas", "pernapasan", "paru", "bernapas", "udara", "polusi", "turbin", "ventilasi"] },
   { icon: "flame", words: ["api", "kebakaran", "gas", "kompor", "bakar", "panas"] },
   { icon: "leaf", words: ["lingkungan", "hijau", "organik", "alam", "daun", "ramah lingkungan", "eco", "tanaman", "sampah"] },
   // teknologi

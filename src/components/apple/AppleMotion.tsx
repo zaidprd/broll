@@ -278,6 +278,10 @@ const mixRgb = (from: string, to: string, t: number): string => {
   return `rgb(${k(a1, b1)},${k(a2, b2)},${k(a3, b3)})`;
 };
 const MaskLine = KineticText;
+// Tata letak portrait: preset yang sudah punya versi portrait memakai kanvas desain 720x1280 (bukan 1280x720 yang diperkecil).
+const PortraitCtx = React.createContext(false);
+const usePortrait = () => React.useContext(PortraitCtx);
+const PORTRAIT_READY = new Set<string>([AppleMotionVariant.DarkStage, AppleMotionVariant.LightStage, AppleMotionVariant.DataFlow]);
 
 const IconBox: React.FC<{ icon?: LucideIconName; primary: string; size?: number; progress?: number; rotate?: number; style?: CSSProperties }> = ({ icon, primary, size = 34, progress = 1, rotate = 0, style }) =>
   icon ? <div style={{ display: "grid", placeItems: "center", opacity: progress, transform: `scale(${.72 + progress * .28}) rotate(${rotate}deg)`, ...style }}><LucideIcon name={icon} size={size} color={primary} /></div> : null;
@@ -291,6 +295,7 @@ const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; f
   const activate = at(frame, duration, .46, .6, tactileEase);
   const settle = at(frame, duration, .14, .46);
   const { fps: stageFps } = useVideoConfig();
+  const P = usePortrait();
   const pillIn = easeOutQuart((frame / stageFps - (0.25 + kineticDuration(title, "ion") + 0.12 + 0.4)) / 0.6);
   const scan = mix(-30, 125, edge);
   const flareOp = Math.sin(activate * Math.PI) * .72;
@@ -298,7 +303,7 @@ const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; f
   return (
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[72, 48]} payoff={activate} />
-      <div style={{ position: "absolute", left: 76, top: 76, width: 575, zIndex: 2 }}>
+      <div style={P ? { position: "absolute", left: 56, top: 150, width: 470, zIndex: 2, transform: "scale(1.3)", transformOrigin: "top left" } : { position: "absolute", left: 76, top: 76, width: 575, zIndex: 2 }}>
         <Eyebrow progress={titleIn} color={`${primary}dd`}>SISTEM · AKTIVASI</Eyebrow>
         <MaskLine kind="ion" delay={0.25} accent={primary} style={{ marginTop: 18, font: `600 72px/.97 ${fonts.sans}`, letterSpacing: "-.035em" }}>{title}</MaskLine>
         <SubText title={title} kind="ion" delay={0.25} style={{ font: `21px/1.5 ${fonts.sans}`, color: "rgba(255,255,255,.58)", maxWidth: 510, marginTop: 24 }}>{subtitle}</SubText>
@@ -310,7 +315,7 @@ const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; f
         </div>
       </div>
 
-      <div style={{ position: "absolute", right: 104, top: 142, width: 360, height: 360, perspective: 900 }}>
+      <div style={P ? { position: "absolute", left: 180, top: 760, width: 360, height: 360, perspective: 900, transform: "scale(1.25)", transformOrigin: "center" } : { position: "absolute", right: 104, top: 142, width: 360, height: 360, perspective: 900 }}>
         {/* VectorCraft Precision HUD Reticle */}
         <Img
           src={staticFile("vectors/hud-reticle.svg")}
@@ -371,6 +376,7 @@ const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; f
 };
 
 const LightStage: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const label = at(frame, duration, .04, .18);
   const type = at(frame, duration, .12, .34);
   const italic = at(frame, duration, .22, .4);
@@ -381,7 +387,7 @@ const LightStage: React.FC<{ title: string; subtitle?: string; primary: string; 
   return (
     <>
       <LightField light primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[68, 46]} payoff={lock} />
-      <div style={{ position: "absolute", left: 82, top: 82, width: 575, zIndex: 2 }}>
+      <div style={P ? { position: "absolute", left: 56, top: 140, width: 470, zIndex: 2, transform: "scale(1.3)", transformOrigin: "top left" } : { position: "absolute", left: 82, top: 82, width: 575, zIndex: 2 }}>
         <Eyebrow color="#6e6e73" progress={label}>EDISI PRODUK · 02</Eyebrow>
         <MaskLine kind="fade" delay={0.25} style={{ font: `600 78px/1 ${fonts.sans}`, color: transparent ? "#FFFFFF" : "#1d1d1f", marginTop: 24, letterSpacing: "-.035em" }}>
           {title.split(" ").slice(0, -2).join(" ") || title}
@@ -393,7 +399,7 @@ const LightStage: React.FC<{ title: string; subtitle?: string; primary: string; 
         <SubText title={title} kind="drift" delay={0.9} style={{ font: `18px/1.55 ${fonts.sans}`, color: transparent ? "rgba(255,255,255,.78)" : "rgba(29,29,31,.62)", maxWidth: 470, marginTop: 18 }}>{subtitle}</SubText>
       </div>
 
-      <div style={{ position: "absolute", right: 105, top: 130, width: 390, height: 390 }}>
+      <div style={P ? { position: "absolute", left: 165, top: 780, width: 390, height: 390, transform: "scale(1.1)", transformOrigin: "center" } : { position: "absolute", right: 105, top: 130, width: 390, height: 390 }}>
         {[0, 1, 2].map((i) => {
           const p = at(frame, duration, .18 + i * .08, .42 + i * .08, mechanicalEase);
           const positions = [[0, 78], [118, 0], [118, 118]];
@@ -561,15 +567,16 @@ const SegmentControl: React.FC<{ title: string; subtitle?: string; value: string
 };
 
 const DataTitle: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; tag: string }> = ({ title, subtitle, primary, frame, duration, tag }) => {
+  const P = usePortrait();
   const p = at(frame, duration, .02, .17);
   const s = at(frame, duration, .12, .27);
   return (
-    <div style={{ position: "absolute", left: 78, top: 60, right: 78, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+    <div style={P ? { position: "absolute", left: 56, top: 130, width: 470, display: "flex", flexDirection: "column", gap: 18, transform: "scale(1.3)", transformOrigin: "top left" } : { position: "absolute", left: 78, top: 60, right: 78, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
       <div>
         <Eyebrow progress={p} color={`${primary}c8`}>{tag}</Eyebrow>
         <KineticText kind={KIND_BY_TAG[tag] ?? "drift"} delay={0.3} accent={primary} style={{ font: `700 43px/1.05 ${fonts.sans}`, letterSpacing: "-.045em", marginTop: 11 }}>{title}</KineticText>
       </div>
-      <SubText title={title} kind={KIND_BY_TAG[tag] ?? "drift"} delay={0.3} style={{ font: `15px/1.5 ${fonts.sans}`, color: "rgba(255,255,255,.5)", width: 390, textAlign: "right" }}>{subtitle}</SubText>
+      <SubText title={title} kind={KIND_BY_TAG[tag] ?? "drift"} delay={0.3} style={{ font: `15px/1.5 ${fonts.sans}`, color: "rgba(255,255,255,.5)", ...(P ? { width: "100%", textAlign: "left" as const } : { width: 390, textAlign: "right" as const }) }}>{subtitle}</SubText>
     </div>
   );
 };
@@ -736,13 +743,14 @@ const Comparison: React.FC<{ title: string; subtitle?: string; items: AppleMotio
 
 const nodeIcons: LucideIconName[] = ["workflow", "panels-top-left", "microchip", "monitor"];
 const DataFlow: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem[]; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, items, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const shown = items.slice(0, 4);
   const complete = at(frame, duration, .78, .9);
   return (
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[58, 61]} payoff={complete} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="ALUR · SISTEM" />
-      <div style={{ position: "absolute", left: "50%", top: "62%", width: 1020, transform: "translate(-50%,-50%)", display: "flex", alignItems: "center" }}>
+      <div style={P ? { position: "absolute", left: "50%", top: 900, width: 400, transform: "translate(-50%,-50%) scale(1.55)", display: "grid", gridTemplateColumns: "168px 168px", gap: 36, justifyContent: "center" } : { position: "absolute", left: "50%", top: "62%", width: 1020, transform: "translate(-50%,-50%)", display: "flex", alignItems: "center" }}>
         {shown.map((item, i) => {
           const start = .18 + i * .15;
           const node = at(frame, duration, start, start + .1, tactileEase);
@@ -767,7 +775,7 @@ const DataFlow: React.FC<{ title: string; subtitle?: string; items: AppleMotionI
                   <div style={{ font: `700 10px ${fonts.mono}`, letterSpacing: ".12em", color: active > .5 ? primary : "rgba(255,255,255,.35)", marginTop: 9 }}>{active > .6 ? "AKTIF" : "MENUNGGU"}</div>
                 </div>
               </div>
-              {i < shown.length - 1 && (
+              {!P && i < shown.length - 1 && (
                 <div style={{ height: 28, flex: 1, position: "relative", overflow: "hidden" }}>
                   <div style={{ position: "absolute", left: 0, right: 0, top: 13, height: 2, background: "rgba(255,255,255,.1)" }} />
                   <div style={{ position: "absolute", left: 0, top: 13, width: `${packet * 100}%`, height: 2.5, background: primary, boxShadow: `0 0 12px ${primary}` }} />
@@ -1108,7 +1116,10 @@ export const AppleMotion: React.FC<AppleMotionProps> = ({
   const isTransparent = bg === "transparent" || isChroma;
   const normalized = normalizeItems(items, ["Temukan", "Rancang", "Bangun", "Sempurnakan", "Kirim", "Kembangkan"]);
   const selectedIcon = icon === "none" ? undefined : (icon ?? variantIcon[variant]);
-  const scale = Math.min(width / 1280, height / 720);
+  const portraitMode = height > width && PORTRAIT_READY.has(variant);
+  const BW = portraitMode ? 720 : 1280;
+  const BH = portraitMode ? 1280 : 720;
+  const scale = Math.min(width / BW, height / BH);
   const alphaFade = isTransparent
     ? interpolate(frame, [Math.max(1, duration - 10), duration], [1, 0], clamp)
     : 1;
@@ -1137,8 +1148,8 @@ export const AppleMotion: React.FC<AppleMotionProps> = ({
     <AbsoluteFill style={{ background: bg, overflow: "hidden", color: isLight && !isTransparent ? "#1d1d1f" : "#f5f5f7" }}>
       {!isTransparent && <Wallpaper primary={primary} frame={frame} duration={duration} light={isLight} />}
       <AudioCues enabled={audioEnabled} variant={variant} duration={choreo} volume={sfxVolume} />
-      <div style={{ position: "absolute", left: "50%", top: "50%", width: 1280, height: 720, transform: `translate(-50%,-50%) scale(${scale * settleZoom})`, overflow: "hidden", opacity: alphaFade }}>
-        {content}
+      <div style={{ position: "absolute", left: "50%", top: "50%", width: BW, height: BH, transform: `translate(-50%,-50%) scale(${scale * settleZoom})`, overflow: "hidden", opacity: alphaFade }}>
+        <PortraitCtx.Provider value={portraitMode}>{content}</PortraitCtx.Provider>
       </div>
     </AbsoluteFill>
   );

@@ -33,3 +33,20 @@ praktik umum, bukan hasil bacaan dari file referensimu. Jadi buang atau ganti bi
 ## Catatan penting
 Semua referensi adalah overlay kecil di atas video (teks di atas atau bawah wajah, daftar kaca di sisi bawah).
 Preset Apple 01-16 sekarang berupa panggung penuh dengan teks besar. Itu berbeda dari referensi.
+
+## Temuan dari Pinterest (pencarian "apple kinetic typography text animation", 16 pin dilihat sebagai gambar diam)
+Judul pin yang terlihat: "Make it you", "has a plan.", "Introducing", "Creator Studio", "Online", "Made by Google",
+"Got [emoji] an idea?", "Take your design a...", "How will today change tomorrow?", "new era", "Big",
+"DESIGN MOTION" bertumpuk, "improve" berputar, "Apple Style Text Animation in DEPTH", "everything" berulang.
+Karena pin video hanya terlihat sebagai bingkai diam, gerakannya disimpulkan dari bingkai itu dan bisa meleset.
+
+| Gaya di pin | Ciri yang terlihat | Status di preset |
+|---|---|---|
+| Ketik + kursor ("Make it you\|") | huruf muncul satu per satu, kursor berkedip | kind `type`, dipakai Tombol Glass, Toggle, Segmented |
+| Gradien ("Online", "Made by Google") | isian teks biru, ungu, oranye bergeser | kind `gradient`, dipakai Hero Terang (baris kedua) |
+| Sapuan blur horizontal ("new era") | kata masuk dari kiri dengan blur besar | kind `smear`, dipakai Kartu Metrik dan keluarga DataTitle |
+| Kata berputar vertikal ("improve") | kata naik dari bawah dengan blur | kind `roll`, dipakai Jendela Aplikasi |
+| Kata besar mendadak ("Big") | satu kata raksasa | belum ada |
+| Ikon di tengah kalimat ("Got [emoji] an idea?") | chip kecil di dalam kalimat | belum ada (mirip Ikon-Pops) |
+| Kotak seleksi / huruf bertitik warna | UI editing di sekitar teks | belum ada |
+| Tumpukan berulang ("DESIGN MOTION"), marquee ("everything") | salinan teks bertingkat | belum ada |

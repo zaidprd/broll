@@ -173,7 +173,7 @@ const Eyebrow: React.FC<{ children: ReactNode; color?: string; progress?: number
 //  • seluruh blok teks mengecil pelan dari skala 1,2 ke 1,04 (zoom-settle)
 //  • kata terakhir berwarna aksen lalu memudar ke warna teks.
 const easeOutQuart = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
-export type KineticKind = "words" | "mask" | "highlight" | "tracking" | "focus" | "gradient" | "type" | "smear" | "roll";
+export type KineticKind = "words" | "mask" | "highlight" | "tracking" | "focus" | "gradient" | "type" | "smear" | "roll" | "big" | "stack" | "colorcycle";
 const KineticText: React.FC<{ children: ReactNode; delay?: number; accent?: string; style?: CSSProperties; progress?: number; kind?: KineticKind }> = ({ children, delay = 0.25, accent, style, kind = "words" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -243,6 +243,47 @@ const KineticText: React.FC<{ children: ReactNode; delay?: number; accent?: stri
         <span style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top", height: "1.15em" }}>
           <span style={{ display: "inline-block", transform: `translateY(${(1 - p) * 110}%)`, opacity: p, filter: p < 1 ? `blur(${(1 - p) * 8}px)` : undefined, color: accent ? mixRgb(baseColor, accent, keyAmount) : baseColor }}>{prev}{tail}</span>
         </span>
+      </div>
+    );
+  }
+  if (kind === "big") {
+    // Muncul besar mendadak lalu mengecil ke ukuran akhir dengan sedikit pantulan (gaya "Big").
+    const p = Math.min(1, Math.max(0, time / 0.8));
+    const c = 1.7, t1 = p - 1;
+    const back = 1 + (c + 1) * t1 * t1 * t1 + c * t1 * t1;
+    return <div style={{ ...wrap, opacity: Math.min(1, p * 3), transform: `scale(${0.35 + 0.65 * back})`, transformOrigin: "left center", filter: p < 1 ? `blur(${((1 - p) * 10).toFixed(1)}px)` : undefined }}>{words.map((word, i) => <span key={i} style={{ color: lastColor(i), whiteSpace: "pre" }}>{word}{i < n - 1 ? " " : ""}</span>)}</div>;
+  }
+  if (kind === "stack") {
+    // Dua salinan bayangan di atas dan bawah bergerak menyatu ke teks utama (gaya "DESIGN MOTION" bertumpuk).
+    const p = easeOutQuart(time / 1.0);
+    const line = words.join(" ");
+    const ghost = (dir: number): CSSProperties => ({ position: "absolute", left: 0, top: 0, whiteSpace: "pre", opacity: (1 - p) * 0.35, transform: `translateY(${dir * (1 - p) * 1.05}em)`, pointerEvents: "none" });
+    return (
+      <div style={{ ...wrap, position: "relative", whiteSpace: "pre" }}>
+        <div style={ghost(-1)}>{line}</div>
+        <div style={ghost(1)}>{line}</div>
+        <div style={{ opacity: Math.min(1, p * 2.2), transform: `translateY(${(1 - p) * 0.15}em)` }}>{words.map((word, i) => <span key={i} style={{ color: lastColor(i) }}>{word}{i < n - 1 ? " " : ""}</span>)}</div>
+      </div>
+    );
+  }
+  if (kind === "colorcycle") {
+    // Tiap huruf berganti warna Apple lalu mengendap ke warna teks (gaya "Creator Studio").
+    const palette = ["#0A84FF", "#30D158", "#FF9F0A", "#BF5AF2", "#64D2FF"];
+    let idx = 0;
+    return (
+      <div style={wrap}>
+        {words.map((word, wi) => (
+          <span key={wi} style={{ display: "inline-block", whiteSpace: "nowrap" }}>
+            {Array.from(word).map((ch, ci) => {
+              const i = idx++;
+              const start = i * 0.035;
+              const p = easeOutQuart((time - start) / 0.4);
+              const settled = time > start + 0.9;
+              return <span key={ci} style={{ display: "inline-block", opacity: p, transform: `translateY(${(1 - p) * 0.18}em)`, color: settled ? baseColor : palette[(Math.floor(time * 9) + i) % palette.length] }}>{ch}</span>;
+            })}
+            {wi < n - 1 ? " " : ""}
+          </span>
+        ))}
       </div>
     );
   }
@@ -457,13 +498,15 @@ const LightStage: React.FC<{ title: string; subtitle?: string; primary: string; 
   );
 };
 
+const KIND_BY_TAG: Record<string, KineticKind> = { "TELEMETRI · LANGSUNG": "smear", "ANALISIS · TREN": "focus", "PERBANDINGAN · DAMPAK": "big", "ALUR · SISTEM": "stack", "AUDIT · PERANGKAT": "highlight", "ORKESTRASI · JARINGAN": "tracking" };
+const KIND_BY_INDEX: Record<string, KineticKind> = { KLIK: "type", SAKELAR: "colorcycle", MODE: "big" };
 const InteractionTitle: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; index: string }> = ({ title, subtitle, primary, frame, duration, index }) => {
   const a = at(frame, duration, .02, .18);
   const b = at(frame, duration, .1, .25);
   return (
     <div style={{ position: "absolute", left: 82, top: 70, width: 540 }}>
       <Eyebrow progress={a} color={`${primary}cc`}>INTERAKSI · {index}</Eyebrow>
-      <KineticText kind="type" delay={0.3} accent={primary} style={{ font: `700 48px/1.02 ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 15 }}>{title}</KineticText>
+      <KineticText kind={KIND_BY_INDEX[index] ?? "type"} delay={0.3} accent={primary} style={{ font: `700 48px/1.02 ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 15 }}>{title}</KineticText>
       <div style={{ font: `17px/1.45 ${fonts.sans}`, color: "rgba(255,255,255,.52)", marginTop: 13, opacity: b, maxWidth: 480 }}>{subtitle}</div>
     </div>
   );
@@ -599,7 +642,7 @@ const DataTitle: React.FC<{ title: string; subtitle?: string; primary: string; f
     <div style={{ position: "absolute", left: 78, top: 60, right: 78, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
       <div>
         <Eyebrow progress={p} color={`${primary}c8`}>{tag}</Eyebrow>
-        <KineticText kind="smear" delay={0.3} accent={primary} style={{ font: `700 43px/1.05 ${fonts.sans}`, letterSpacing: "-.045em", marginTop: 11 }}>{title}</KineticText>
+        <KineticText kind={KIND_BY_TAG[tag] ?? "smear"} delay={0.3} accent={primary} style={{ font: `700 43px/1.05 ${fonts.sans}`, letterSpacing: "-.045em", marginTop: 11 }}>{title}</KineticText>
       </div>
       <div style={{ font: `15px/1.5 ${fonts.sans}`, color: "rgba(255,255,255,.5)", width: 390, textAlign: "right", opacity: s }}>{subtitle}</div>
     </div>

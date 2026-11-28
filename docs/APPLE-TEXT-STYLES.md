@@ -46,7 +46,7 @@ Karena pin video hanya terlihat sebagai bingkai diam, gerakannya disimpulkan dar
 | Gradien ("Online", "Made by Google") | isian teks biru, ungu, oranye bergeser | kind `gradient`, dipakai Hero Terang (baris kedua) |
 | Sapuan blur horizontal ("new era") | kata masuk dari kiri dengan blur besar | kind `smear`, dipakai Kartu Metrik dan keluarga DataTitle |
 | Kata berputar vertikal ("improve") | kata naik dari bawah dengan blur | kind `roll`, dipakai Jendela Aplikasi |
-| Kata besar mendadak ("Big") | satu kata raksasa | belum ada |
+| Kata besar mendadak ("Big") | satu kata raksasa | kind `big`, dipakai Perbandingan dan Segmented |
 | Ikon di tengah kalimat ("Got [emoji] an idea?") | chip kecil di dalam kalimat | belum ada (mirip Ikon-Pops) |
-| Kotak seleksi / huruf bertitik warna | UI editing di sekitar teks | belum ada |
-| Tumpukan berulang ("DESIGN MOTION"), marquee ("everything") | salinan teks bertingkat | belum ada |
+| Huruf berganti warna ("Creator Studio") | tiap huruf memutar warna Apple lalu mengendap | kind `colorcycle`, dipakai Toggle Switch. Kotak seleksi belum ada |
+| Tumpukan berulang ("DESIGN MOTION") | salinan teks bertingkat | kind `stack`, dipakai Aliran Data. Marquee belum ada |

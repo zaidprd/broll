@@ -281,7 +281,7 @@ const MaskLine = KineticText;
 // Tata letak portrait: preset yang sudah punya versi portrait memakai kanvas desain 720x1280 (bukan 1280x720 yang diperkecil).
 const PortraitCtx = React.createContext(false);
 const usePortrait = () => React.useContext(PortraitCtx);
-const PORTRAIT_READY = new Set<string>([AppleMotionVariant.DarkStage, AppleMotionVariant.LightStage, AppleMotionVariant.DataFlow]);
+const PORTRAIT_READY = new Set<string>(Object.values(AppleMotionVariant));
 
 const IconBox: React.FC<{ icon?: LucideIconName; primary: string; size?: number; progress?: number; rotate?: number; style?: CSSProperties }> = ({ icon, primary, size = 34, progress = 1, rotate = 0, style }) =>
   icon ? <div style={{ display: "grid", placeItems: "center", opacity: progress, transform: `scale(${.72 + progress * .28}) rotate(${rotate}deg)`, ...style }}><LucideIcon name={icon} size={size} color={primary} /></div> : null;
@@ -432,10 +432,11 @@ const LightStage: React.FC<{ title: string; subtitle?: string; primary: string; 
 const KIND_BY_TAG: Record<string, KineticKind> = { "TELEMETRI · LANGSUNG": "drift", "ANALISIS · TREN": "fade", "PERBANDINGAN · DAMPAK": "drift", "ALUR · SISTEM": "sweep", "AUDIT · PERANGKAT": "ion", "ORKESTRASI · JARINGAN": "sweep" };
 const KIND_BY_INDEX: Record<string, KineticKind> = { KLIK: "ion", SAKELAR: "fade", MODE: "sweep" };
 const InteractionTitle: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; index: string }> = ({ title, subtitle, primary, frame, duration, index }) => {
+  const P = usePortrait();
   const a = at(frame, duration, .02, .18);
   const b = at(frame, duration, .1, .25);
   return (
-    <div style={{ position: "absolute", left: 82, top: 70, width: 540 }}>
+    <div style={P ? { position: "absolute", left: 56, top: 130, width: 470, transform: "scale(1.3)", transformOrigin: "top left" } : { position: "absolute", left: 82, top: 70, width: 540 }}>
       <Eyebrow progress={a} color={`${primary}cc`}>INTERAKSI · {index}</Eyebrow>
       <KineticText kind={KIND_BY_INDEX[index] ?? "ion"} delay={0.3} accent={primary} style={{ font: `700 48px/1.02 ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 15 }}>{title}</KineticText>
       <SubText title={title} kind={KIND_BY_INDEX[index] ?? "ion"} delay={0.3} style={{ font: `17px/1.45 ${fonts.sans}`, color: "rgba(255,255,255,.52)", marginTop: 13, maxWidth: 480 }}>{subtitle}</SubText>
@@ -444,6 +445,7 @@ const InteractionTitle: React.FC<{ title: string; subtitle?: string; primary: st
 };
 
 const GlassButton: React.FC<{ title: string; subtitle?: string; value: string | number; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, value, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const enter = at(frame, duration, .16, .32);
   const approach = at(frame, duration, .31, .47, mechanicalEase);
   const contact = at(frame, duration, .47, .53, Easing.in(Easing.cubic));
@@ -458,7 +460,7 @@ const GlassButton: React.FC<{ title: string; subtitle?: string; value: string | 
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[62, 61]} payoff={success} />
       <InteractionTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} index="KLIK" />
-      <div style={{ position: "absolute", left: "50%", top: "61%", transform: "translate(-50%,-50%)", zIndex: 2 }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "62%" : "61%", transform: P ? "translate(-50%,-50%) scale(1.55)" : "translate(-50%,-50%)", zIndex: 2 }}>
         <div style={{
           ...glass, minWidth: 380, padding: "26px 56px", borderRadius: 999, textAlign: "center", font: `700 25px ${fonts.sans}`,
           overflow: "hidden", transform: `scale(${(.9 + enter * .1) * (1 - contact * .065 + release * .03)})`,
@@ -495,6 +497,7 @@ const GlassButton: React.FC<{ title: string; subtitle?: string; value: string | 
 
 // Toggle iOS: trek 51:31, knob putih dengan bayangan lembut, trek berubah abu → warna sistem.
 const Toggle: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, primary, frame, duration, transparent }) => {
+  const P = usePortrait();
   const enter = at(frame, duration, .17, .31);
   const pointer = at(frame, duration, .3, .45, mechanicalEase);
   const press = at(frame, duration, .45, .51);
@@ -508,7 +511,7 @@ const Toggle: React.FC<{ title: string; subtitle?: string; primary: string; fram
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[62, 62]} payoff={done} />
       <InteractionTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} index="SAKELAR" />
-      <div style={{ position: "absolute", left: "50%", top: "64%", transform: "translate(-50%,-50%)", opacity: enter }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "62%" : "64%", transform: P ? "translate(-50%,-50%) scale(1.6)" : "translate(-50%,-50%)", opacity: enter }}>
         <div style={{ position: "relative", width: W, height: H, borderRadius: H / 2, background: "#39393D", boxShadow: "0 18px 50px rgba(0,0,0,.35)", overflow: "hidden", transform: `scale(${.94 + enter * .06})` }}>
           <div style={{ position: "absolute", inset: 0, background: primary, opacity: move }} />
           <div style={{ position: "absolute", top: M, left: knobX, width: knobW, height: K, borderRadius: K / 2, background: "#FFFFFF", boxShadow: "0 6px 16px rgba(0,0,0,.30),0 1px 3px rgba(0,0,0,.25)" }} />
@@ -526,6 +529,7 @@ const Toggle: React.FC<{ title: string; subtitle?: string; primary: string; fram
 };
 
 const SegmentControl: React.FC<{ title: string; subtitle?: string; value: string | number; labels: string[]; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, value, labels, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const enter = at(frame, duration, .15, .29);
   const inspect1 = at(frame, duration, .3, .42, mechanicalEase);
   const inspect2 = at(frame, duration, .43, .54, mechanicalEase);
@@ -538,7 +542,7 @@ const SegmentControl: React.FC<{ title: string; subtitle?: string; value: string
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[63, 60]} payoff={done} />
       <InteractionTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} index="MODE" />
-      <div style={{ position: "absolute", left: "50%", top: "61%", width: 850, transform: "translate(-50%,-50%)", display: "flex", alignItems: "center", gap: 24 }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "62%" : "61%", width: 850, transform: P ? "translate(-50%,-50%) scale(.8)" : "translate(-50%,-50%)", display: "flex", alignItems: "center", gap: 24 }}>
         <div style={{ position: "relative", width: 68, height: 68, flexShrink: 0 }}>
           <Img src={staticFile("vectors/hud-reticle.svg")} style={{ position: "absolute", inset: -14, width: 96, height: 96, opacity: enter * .55, transform: `rotate(${frame * .6}deg)`, pointerEvents: "none" }} />
           <IconBox icon={icon} primary={done ? primary : "rgba(255,255,255,.75)"} size={38} progress={enter} rotate={select * 150 + inspect1 * 45 + inspect2 * 45} style={{ width: 68, height: 68, borderRadius: 22, ...glass }} />
@@ -582,6 +586,7 @@ const DataTitle: React.FC<{ title: string; subtitle?: string; primary: string; f
 };
 
 const Metric: React.FC<{ title: string; subtitle?: string; value: string | number; secondary: string | number; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, value, secondary, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const shell = at(frame, duration, .18, .32);
   const gauge = at(frame, duration, .3, .68, Easing.inOut(Easing.cubic));
   const overshoot = at(frame, duration, .55, .68, tactileEase);
@@ -606,7 +611,7 @@ const Metric: React.FC<{ title: string; subtitle?: string; value: string | numbe
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[64, 60]} payoff={status} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="TELEMETRI · LANGSUNG" />
-      <div style={{ position: "absolute", left: "50%", top: "61%", width: 780, height: 356, transform: "translate(-50%,-50%)", ...glass, borderRadius: 42, opacity: shell, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "63%" : "61%", width: 780, height: 356, transform: P ? "translate(-50%,-50%) scale(.85)" : "translate(-50%,-50%)", ...glass, borderRadius: 42, opacity: shell, overflow: "hidden" }}>
         <GlassSheen progress={sheen} opacity={0.22} />
         <Img src={staticFile("vectors/hud-reticle.svg")} style={{ position: "absolute", left: 45, top: 20, width: 310, height: 310, opacity: shell * .42, transform: `rotate(${-frame * .2}deg)`, pointerEvents: "none" }} />
         <svg viewBox="0 0 360 300" style={{ position: "absolute", left: 25, top: 18, width: 350, height: 300, overflow: "visible" }}>
@@ -636,6 +641,7 @@ const Metric: React.FC<{ title: string; subtitle?: string; value: string | numbe
 };
 
 const LineChart: React.FC<{ title: string; subtitle?: string; value: string | number; labels: string[]; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, value, labels, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const shell = at(frame, duration, .16, .29);
   const iconIn = at(frame, duration, .23, .36);
   const first = at(frame, duration, .33, .55, Easing.inOut(Easing.cubic));
@@ -651,7 +657,7 @@ const LineChart: React.FC<{ title: string; subtitle?: string; value: string | nu
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[65, 61]} payoff={callout} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="ANALISIS · TREN" />
-      <div style={{ position: "absolute", left: "50%", top: "62%", width: 980, height: 400, transform: "translate(-50%,-50%)", ...glass, borderRadius: 38, opacity: shell, padding: "28px 42px", boxSizing: "border-box", overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "63%" : "62%", width: 980, height: 400, transform: P ? "translate(-50%,-50%) scale(.66)" : "translate(-50%,-50%)", ...glass, borderRadius: 38, opacity: shell, padding: "28px 42px", boxSizing: "border-box", overflow: "hidden" }}>
         <GlassSheen progress={callout} opacity={0.18} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
@@ -697,6 +703,7 @@ const LineChart: React.FC<{ title: string; subtitle?: string; value: string | nu
 };
 
 const Comparison: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem[]; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, items, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const shell = at(frame, duration, .17, .3);
   const before = at(frame, duration, .25, .42);
   const sweep = at(frame, duration, .43, .66, mechanicalEase);
@@ -709,7 +716,7 @@ const Comparison: React.FC<{ title: string; subtitle?: string; items: AppleMotio
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[58, 61]} payoff={payoff} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="PERBANDINGAN · DAMPAK" />
-      <div style={{ position: "absolute", left: "50%", top: "62%", width: 930, height: 365, transform: "translate(-50%,-50%)", ...glass, borderRadius: 38, overflow: "hidden", opacity: shell }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "63%" : "62%", width: 930, height: 365, transform: P ? "translate(-50%,-50%) scale(.7)" : "translate(-50%,-50%)", ...glass, borderRadius: 38, overflow: "hidden", opacity: shell }}>
         <GlassSheen progress={payoff} opacity={0.2} />
         <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: `${50 - sweep * 12}% ${50 + sweep * 12}%` }}>
           <div style={{ padding: "54px 48px", filter: `saturate(${1 - sweep * .72})`, opacity: .72 + .28 * before }}>
@@ -795,6 +802,7 @@ const DataFlow: React.FC<{ title: string; subtitle?: string; items: AppleMotionI
 };
 
 const Table: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem[]; labels: string[]; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, items, labels, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const shell = at(frame, duration, .15, .28);
   const grid = at(frame, duration, .25, .45, mechanicalEase);
   const scan = at(frame, duration, .43, .74, Easing.linear);
@@ -804,7 +812,7 @@ const Table: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[63, 62]} payoff={validate} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="AUDIT · PERANGKAT" />
-      <div style={{ position: "absolute", left: "50%", top: "62%", width: 960, transform: "translate(-50%,-50%)", ...glass, borderRadius: 34, overflow: "hidden", opacity: shell }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "63%" : "62%", width: 960, transform: P ? "translate(-50%,-50%) scale(.68)" : "translate(-50%,-50%)", ...glass, borderRadius: 34, overflow: "hidden", opacity: shell }}>
         <GlassSheen progress={validate} opacity={0.18} />
         <div style={{ height: 54, display: "flex", alignItems: "center", gap: 13, padding: "0 25px", borderBottom: "1px solid rgba(255,255,255,.09)" }}>
           <IconBox icon={icon} primary={primary} size={25} progress={grid} rotate={(1 - grid) * -25} />
@@ -843,6 +851,7 @@ const Table: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem
 };
 
 const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const iconIn = at(frame, duration, .03, .16);
   const expand = at(frame, duration, .13, .4, tactileEase);
   const ui = at(frame, duration, .36, .52);
@@ -855,12 +864,12 @@ const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string
   return (
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[52, 53]} payoff={select} />
-      <div style={{ position: "absolute", left: 74, top: 50, zIndex: 3 }}>
+      <div style={P ? { position: "absolute", left: 56, top: 130, zIndex: 3, width: 470, transform: "scale(1.3)", transformOrigin: "top left" } : { position: "absolute", left: 74, top: 50, zIndex: 3 }}>
         <Eyebrow progress={iconIn} color={`${primary}cc`}>TAMPILAN · PENGATURAN</Eyebrow>
         <KineticText kind="ion" delay={0.3} accent={primary} style={{ font: `600 54px/1.05 ${fonts.sans}`, letterSpacing: "-.03em", marginTop: 12 }}>{title}</KineticText>
         <SubText title={title} kind="ion" delay={0.3} style={{ font: `16px ${fonts.sans}`, color: "rgba(255,255,255,.5)", marginTop: 8 }}>{subtitle}</SubText>
       </div>
-      <div style={{ position: "absolute", left: "50%", top: "63%", width: 900, height: 430, transform: `translate(-50%,-50%) scale(${.18 + expand * .82}) rotateX(${(1 - expand) * 12}deg) rotateY(${(1 - expand) * -15}deg)`, transformOrigin: "50% 50%", ...glass, borderRadius: 32, overflow: "hidden", opacity: iconIn, perspective: 1000 }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "66%" : "63%", width: 900, height: 430, transform: `translate(-50%,-50%) scale(${(.18 + expand * .82) * (P ? .74 : 1)}) rotateX(${(1 - expand) * 12}deg) rotateY(${(1 - expand) * -15}deg)`, transformOrigin: "50% 50%", ...glass, borderRadius: 32, overflow: "hidden", opacity: iconIn, perspective: 1000 }}>
         <GlassSheen progress={select} opacity={0.22} />
         <IconBox icon={icon} primary={primary} size={130} progress={1 - ui} style={{ position: "absolute", inset: 0 }} />
         <div style={{ opacity: ui }}>
@@ -902,6 +911,7 @@ const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string
 };
 
 const PresenterGraphic: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const portrait = at(frame, duration, .04, .26);
   const rim = at(frame, duration, .16, .38);
   const card = at(frame, duration, .25, .5, tactileEase);
@@ -911,7 +921,7 @@ const PresenterGraphic: React.FC<{ title: string; subtitle?: string; primary: st
   return (
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[34, 56]} payoff={copy} />
-      <div style={{ position: "absolute", left: 90, bottom: 0, width: 430, height: 570, opacity: portrait, transform: `translateX(${(1 - portrait) * -60}px)` }}>
+      <div style={{ position: "absolute", left: P ? 145 : 90, bottom: 0, width: 430, height: 570, opacity: portrait, transformOrigin: "bottom center", transform: `translateX(${(1 - portrait) * -60}px) scale(${P ? .8 : 1})` }}>
         <Img src={staticFile("vectors/hud-reticle.svg")} style={{ position: "absolute", left: -12, top: 8, width: 380, height: 380, opacity: rim * .52, transform: `rotate(${frame * .2}deg)`, pointerEvents: "none" }} />
         <div style={{ position: "absolute", left: 30, top: 45, width: 300, height: 300, borderRadius: "48% 52% 44% 46%", background: `radial-gradient(circle at 48% 31%,#f1c4a9 0 22%,#242128 23% 44%,${primary} 45% 70%,#111218 71%)`, boxShadow: `-16px 20px 0 ${primary}18,0 40px 70px rgba(0,0,0,.38)`, transform: `translateY(${Math.sin(frame / 32) * 3}px)` }} />
         <div style={{ position: "absolute", left: 2, top: 25, width: 350, height: 350, borderRadius: "50%", border: `1px solid ${primary}70`, opacity: rim, clipPath: "inset(0 0 0 50%)" }} />
@@ -920,7 +930,7 @@ const PresenterGraphic: React.FC<{ title: string; subtitle?: string; primary: st
           <div style={{ font: `400 30px ${fonts.playfair}`, marginTop: 9, opacity: rim }}>Penjelasan yang meyakinkan</div>
         </div>
       </div>
-      <div style={{ position: "absolute", right: 82, top: 155, width: 665, padding: "48px 52px", ...glass, borderRadius: 36, opacity: card, transform: `translateX(${(1 - card) * 85}px) rotateY(${(1 - card) * -8}deg)`, overflow: "hidden" }}>
+      <div style={{ position: "absolute", right: P ? 27 : 82, top: P ? 110 : 155, width: 665, padding: "48px 52px", ...glass, borderRadius: 36, opacity: card, transform: `translateX(${(1 - card) * 85}px) rotateY(${(1 - card) * -8}deg)`, overflow: "hidden" }}>
         <GlassSheen progress={copy} opacity={0.22} />
         <Img src={staticFile("vectors/prism-emblem.svg")} style={{ position: "absolute", right: -30, bottom: -30, width: 170, height: 170, opacity: .14, pointerEvents: "none" }} />
         <Eyebrow progress={card}>INTI PEMBAHASAN</Eyebrow>
@@ -936,6 +946,7 @@ const PresenterGraphic: React.FC<{ title: string; subtitle?: string; primary: st
 };
 
 const BigStatement: React.FC<{ title: string; subtitle?: string; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const charge = at(frame, duration, .02, .22, Easing.in(Easing.cubic));
   const flash = at(frame, duration, .22, .34, tactileEase);
   const words = title.split(" ");
@@ -987,6 +998,7 @@ const BigStatement: React.FC<{ title: string; subtitle?: string; primary: string
 };
 
 const ProcessNetwork: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem[]; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, items, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const nodes = items.slice(0, 6);
   const blueprint = at(frame, duration, .04, .18);
   const expand = at(frame, duration, .15, .36, tactileEase);
@@ -998,7 +1010,7 @@ const ProcessNetwork: React.FC<{ title: string; subtitle?: string; items: AppleM
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[50, 59]} payoff={result} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="ORKESTRASI · JARINGAN" />
-      <div style={{ position: "absolute", left: "50%", top: "63%", width: 900, height: 410, transform: "translate(-50%,-50%)" }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "64%" : "63%", width: 900, height: 410, transform: P ? "translate(-50%,-50%) scale(.74)" : "translate(-50%,-50%)" }}>
         <Img src={staticFile("vectors/hud-reticle.svg")} style={{ position: "absolute", left: 450, top: 205, width: 320, height: 320, opacity: blueprint * .45, transform: `translate(-50%,-50%) rotate(${frame * .25}deg)`, pointerEvents: "none" }} />
         <svg viewBox="0 0 900 410" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {coords.slice(1).map(([x, y], i) => {
@@ -1044,6 +1056,7 @@ const ProcessNetwork: React.FC<{ title: string; subtitle?: string; items: AppleM
 };
 
 const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem[]; primary: string; frame: number; duration: number; icon?: LucideIconName; transparent?: boolean }> = ({ title, subtitle, items, primary, frame, duration, icon, transparent }) => {
+  const P = usePortrait();
   const shown = items.slice(0, 3);
   const final = at(frame, duration, .77, .9, tactileEase);
   const icons: LucideIconName[] = ["workflow", "gauge", "monitor"];
@@ -1051,14 +1064,14 @@ const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMot
   return (
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[58, 59]} payoff={final} />
-      <div style={{ position: "absolute", left: 78, top: 65, right: 78, display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+      <div style={P ? { position: "absolute", left: 56, top: 130, width: 470, display: "flex", flexDirection: "column", gap: 18, transform: "scale(1.3)", transformOrigin: "top left" } : { position: "absolute", left: 78, top: 65, right: 78, display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
         <div>
           <Eyebrow progress={at(frame, duration, .02, .16)} color={`${primary}c8`}>RINGKASAN · TIGA LANGKAH</Eyebrow>
           <KineticText kind="sweep" delay={0.3} accent={primary} style={{ font: `700 49px ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 12 }}>{title}</KineticText>
         </div>
         <SubText title={title} kind="sweep" delay={0.3} style={{ font: `700 16px/1.45 ${fonts.displayItalic}`, color: "rgba(255,255,255,.52)", width: 390, textAlign: "right" }}>{subtitle}</SubText>
       </div>
-      <div style={{ position: "absolute", left: "50%", top: "59%", width: 1050, transform: "translate(-50%,-50%)", display: "flex", alignItems: "center" }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "66%" : "59%", width: 1050, transform: P ? "translate(-50%,-50%) scale(.62)" : "translate(-50%,-50%)", display: "flex", alignItems: "center" }}>
         {shown.map((item, i) => {
           const start = .18 + i * .18;
           const p = at(frame, duration, start, start + .12, tactileEase);

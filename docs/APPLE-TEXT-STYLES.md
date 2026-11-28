@@ -25,28 +25,21 @@ Apple untuk teks kinetik, jadi semua angka di bawah berasal dari file-file itu, 
 | 9 | Daftar kaca bernomor (REF-List) | baris kaca naik satu per satu, lencana biru bernomor, teks muncul mengikuti | Apple Ringkasan Langkah (versi besar) |
 | 10 | Carousel + caption (REF-Carousel) | tiga kartu video, lencana biru di atas, caption di bawah: kata kunci biru lalu putih | belum ada |
 
-## Tambahan yang kutulis di preset Apple (judul)
-mask (naik dari balik garis), highlight (abu lalu menyala per kata), tracking (huruf renggang lalu merapat),
-focus (blur besar jadi tajam), gradient (biru, ungu, oranye bergeser). Lima gaya ini adalah usulanku berdasarkan
-praktik umum, bukan hasil bacaan dari file referensimu. Jadi buang atau ganti bila tidak cocok.
+## Pemetaan Text 01-06 ke preset Apple (judul dan deskripsi)
+Gaya karangan sebelumnya (mask, highlight, tracking, focus, gradient, ketik, sapuan blur, putar, big, tumpuk, ganti-warna)
+sudah DIHAPUS. Judul preset Apple kini hanya memakai resep Text 01-06 yang berasal dari template:
+
+| Preset Apple | Resep | Alasan |
+|---|---|---|
+| Hero Gelap, Tombol Glass, Tabel Data, Jendela Aplikasi | ion (Text 04) | judul utama bergaya Apple-Ion: kata berurutan, zoom-settle, kata kunci biru |
+| Hero Terang | baris 1 fade (Text 01), baris 2 drift (Text 02) | komposisi editorial dua baris seperti Italic Classic/Mix |
+| Toggle Switch, Grafik Garis, Presenter (serif) | fade (Text 01) | judul tenang, hanya memudar |
+| Kartu Metrik, Perbandingan | drift (Text 02-03) | kata besar naik pelan dengan blur sebanding ukuran |
+| Segmented Control, Aliran Data, Jaringan Proses | sweep (Text 06) | urutan opsi atau langkah: kata menyala biru lalu putih bergiliran |
+| (tidak dipakai di judul) | Kata Tunggal (Text 05) | hanya masuk akal untuk satu kata, bukan kalimat judul |
+
+Deskripsi (subjudul) selalu muncul SETELAH kata terakhir judul selesai, dengan gerak naik 12 px + blur 5 yang sama.
 
 ## Catatan penting
 Semua referensi adalah overlay kecil di atas video (teks di atas atau bawah wajah, daftar kaca di sisi bawah).
 Preset Apple 01-16 sekarang berupa panggung penuh dengan teks besar. Itu berbeda dari referensi.
-
-## Temuan dari Pinterest (pencarian "apple kinetic typography text animation", 16 pin dilihat sebagai gambar diam)
-Judul pin yang terlihat: "Make it you", "has a plan.", "Introducing", "Creator Studio", "Online", "Made by Google",
-"Got [emoji] an idea?", "Take your design a...", "How will today change tomorrow?", "new era", "Big",
-"DESIGN MOTION" bertumpuk, "improve" berputar, "Apple Style Text Animation in DEPTH", "everything" berulang.
-Karena pin video hanya terlihat sebagai bingkai diam, gerakannya disimpulkan dari bingkai itu dan bisa meleset.
-
-| Gaya di pin | Ciri yang terlihat | Status di preset |
-|---|---|---|
-| Ketik + kursor ("Make it you\|") | huruf muncul satu per satu, kursor berkedip | kind `type`, dipakai Tombol Glass, Toggle, Segmented |
-| Gradien ("Online", "Made by Google") | isian teks biru, ungu, oranye bergeser | kind `gradient`, dipakai Hero Terang (baris kedua) |
-| Sapuan blur horizontal ("new era") | kata masuk dari kiri dengan blur besar | kind `smear`, dipakai Kartu Metrik dan keluarga DataTitle |
-| Kata berputar vertikal ("improve") | kata naik dari bawah dengan blur | kind `roll`, dipakai Jendela Aplikasi |
-| Kata besar mendadak ("Big") | satu kata raksasa | kind `big`, dipakai Perbandingan dan Segmented |
-| Ikon di tengah kalimat ("Got [emoji] an idea?") | chip kecil di dalam kalimat | belum ada (mirip Ikon-Pops) |
-| Huruf berganti warna ("Creator Studio") | tiap huruf memutar warna Apple lalu mengendap | kind `colorcycle`, dipakai Toggle Switch. Kotak seleksi belum ada |
-| Tumpukan berulang ("DESIGN MOTION") | salinan teks bertingkat | kind `stack`, dipakai Aliran Data. Marquee belum ada |

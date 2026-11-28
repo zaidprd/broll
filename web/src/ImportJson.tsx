@@ -2,6 +2,7 @@ import { useState } from "react";
 import aiPrompt from "../../docs/AI-PROMPT.md?raw";
 import { parseMotionProject } from "../../src/engine/MotionSchema";
 import { validateMotionProject } from "../../src/engine/MotionValidator";
+import { dedupeIds } from "./dedupeIds";
 
 const cleanPrompt = (text: string) => text.replace(/<!--[\s\S]*?-->\n?/g, "").trim();
 
@@ -31,12 +32,14 @@ export function validateProjectText(text: string): Result {
   } catch (error: any) {
     return { ok: false, errors: [`JSON tidak bisa dibaca: ${error.message}. Pastikan kutip, koma, dan kurung lengkap.`] };
   }
+  const fixedIds = dedupeIds(data);
   try {
     const project = parseMotionProject(data);
     const diagnostics = validateMotionProject(project);
     const errors = diagnostics.filter((d) => d.level === "error").map((d) => `${d.path}: ${d.message}`);
     if (errors.length) return { ok: false, errors };
-    return { ok: true, project, warnings: diagnostics.filter((d) => d.level === "warning").map((d) => `${d.path}: ${d.message}`) };
+    const notes = fixedIds ? [`${fixedIds} ID yang kembar diperbaiki otomatis (diberi akhiran -2, -3, ...)`] : [];
+    return { ok: true, project, warnings: [...notes, ...diagnostics.filter((d) => d.level === "warning").map((d) => `${d.path}: ${d.message}`)] };
   } catch (error: any) {
     const issues: any[] | undefined = error?.issues;
     return { ok: false, errors: issues ? issues.map((i) => `${i.path.join(".") || "root"}: ${i.message}`) : [String(error?.message || error)] };

@@ -44,6 +44,8 @@ Untuk overlay di atas video lain (CapCut/Premiere), ganti **Preview / Full-scree
 |---|---|
 | **Text 01–03** | Judul bergaya Apple: script kecil + kata sans besar + kata aksen |
 | **Text 04 · Apple Kata Kunci** | Satu kalimat, kata terakhir biru lalu memudar |
+| **Text 05 · Kata Tunggal** | Satu kata tampil sendirian, diganti kata berikutnya |
+| **Text 06 · Scroll Baris** | Satu baris panjang, kata menyala biru lalu putih bergiliran |
 | **Apple · Hero Gelap / Hero Terang** | Pembuka produk |
 | **Apple · Tombol Glass, Toggle Switch, Segmented Control** | Demo interaksi UI |
 | **Apple · Kartu Metrik, Grafik Garis, Perbandingan** | Angka dan data |
@@ -70,7 +72,7 @@ Model AI apa saja (ChatGPT, Claude, Gemini, dll.) bisa membuatkan project, kamu 
 
 1. Di aplikasi klik **Mode lanjutan (Scene Builder)** di bawah daftar preset, lalu tab **Impor JSON dari AI**.
 2. Klik **Salin instruksi untuk Project**. Simpan sebagai instruksi tetap di **Project Claude**, **Project atau Custom GPT ChatGPT**, atau **Gem Gemini**.
-3. Mulai sekarang tiap video baru: **pilih satu preset** di pembuat pesan aplikasi, ketik topik, dan salin pesannya ke AI. Contoh: `Topik: hemat listrik, Apple · Aliran Data`. AI mengisi teks preset itu dan membalas JSON, satu preset = satu scene.
+3. Mulai sekarang tiap video baru: **pilih satu preset** di pembuat pesan aplikasi, ketik kata atau kalimat yang harus tampil, lalu salin pesannya ke AI. Contoh: tiga baris `Teks: Hemat listrik 30%`, `Preset: Apple · Aliran Data`, `Format: portrait`. AI memakai kata-katamu apa adanya, mengisinya ke preset itu, dan membalas JSON (satu preset = satu scene).
 4. Salin jawaban AI (JSON), tempel di kotak tab **Impor JSON dari AI**, lalu klik **Validasi JSON**.
 5. Project satu scene langsung termuat di editor. Cek preview, lalu klik **Render**.
 

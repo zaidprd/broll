@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, us
 import { fonts } from "../../fonts";
 import { SfxCues, type SfxCue } from "../../sfx/library";
 import { LucideIcon, type LucideIconName } from "./LucideIcon";
+import { iconFor } from "./iconCatalog";
 
 export enum AppleMotionVariant {
   DarkStage = "dark-stage", LightStage = "light-stage", GlassButton = "glass-button", Toggle = "toggle",
@@ -11,7 +12,7 @@ export enum AppleMotionVariant {
   BigStatement = "big-statement", ProcessNetwork = "process-network", SummarySteps = "summary-steps",
 }
 
-export interface AppleMotionItem { label: string; value?: string | number; detail?: string; color?: string }
+export interface AppleMotionItem { label: string; value?: string | number; detail?: string; color?: string; icon?: string }
 export interface AppleMotionProps {
   variant: AppleMotionVariant; title?: string; subtitle?: string; primary?: string; background?: string;
   value?: string | number; secondaryValue?: string | number; labels?: string[];
@@ -763,7 +764,7 @@ const DataFlow: React.FC<{ title: string; subtitle?: string; items: AppleMotionI
           const node = at(frame, duration, start, start + .1, tactileEase);
           const active = at(frame, duration, start + .1, start + .18);
           const packet = i < shown.length - 1 ? at(frame, duration, start + .13, start + .28, mechanicalEase) : 0;
-          const semantic = i === 2 && icon ? icon : nodeIcons[i];
+          const semantic = item.icon ?? iconFor(item.label, item.detail) ?? (i === 2 && icon ? icon : nodeIcons[i]);
           return (
             <React.Fragment key={item.label}>
               <div style={{
@@ -1041,7 +1042,7 @@ const ProcessNetwork: React.FC<{ title: string; subtitle?: string; items: AppleM
               boxShadow: `0 20px 45px rgba(0,0,0,.28),0 0 ${active * 24}px ${primary}30`,
             }}>
               <div>
-                <IconBox icon={routeIcons[i]} primary={active > .3 ? primary : "rgba(255,255,255,.65)"} size={center ? 38 : 25} progress={p} style={{ margin: "0 auto 9px" }} />
+                <IconBox icon={item.icon ?? iconFor(item.label, item.detail) ?? routeIcons[i]} primary={active > .3 ? primary : "rgba(255,255,255,.65)"} size={center ? 38 : 25} progress={p} style={{ margin: "0 auto 9px" }} />
                 <span style={{ font: `700 ${center ? 15 : 12}px ${fonts.sans}` }}>{item.label}</span>
               </div>
             </div>
@@ -1087,7 +1088,7 @@ const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMot
               }}>
                 <GlassSheen progress={complete} opacity={0.22} />
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <IconBox icon={icons[i]} primary={complete > .3 ? primary : "rgba(255,255,255,.58)"} size={30} progress={p} />
+                  <IconBox icon={item.icon ?? iconFor(item.label, item.detail) ?? icons[i]} primary={complete > .3 ? primary : "rgba(255,255,255,.58)"} size={30} progress={p} />
                   <span style={{ font: `700 24px ${fonts.mono}`, color: "rgba(255,255,255,.26)" }}>0{i + 1}</span>
                 </div>
                 <div style={{ font: `700 18px/1.25 ${fonts.sans}`, marginTop: 26 }}>{item.label}</div>
@@ -1128,7 +1129,7 @@ export const AppleMotion: React.FC<AppleMotionProps> = ({
   const isChroma = bg.toUpperCase() === "#00FF00";
   const isTransparent = bg === "transparent" || isChroma;
   const normalized = normalizeItems(items, ["Temukan", "Rancang", "Bangun", "Sempurnakan", "Kirim", "Kembangkan"]);
-  const selectedIcon = icon === "none" ? undefined : (icon ?? variantIcon[variant]);
+  const selectedIcon = icon === "none" ? undefined : (icon ?? iconFor(title, subtitle) ?? variantIcon[variant]);
   const portraitMode = height > width && PORTRAIT_READY.has(variant);
   const BW = portraitMode ? 720 : 1280;
   const BH = portraitMode ? 1280 : 720;

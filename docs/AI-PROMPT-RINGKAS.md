@@ -36,7 +36,7 @@ Katalog (nama di aplikasi → variant, durasi, field yang dipakai):
 - "Pernyataan Besar" → variant "big-statement", 120 frame: title, subtitle, icon, primary
 - "Jaringan Proses" → variant "process-network", 165 frame: title, subtitle, items[teks], primary
 - "Ringkasan Langkah" → variant "summary-steps", 150 frame: title, subtitle, items[{label,detail}], primary
-items = teks atau {label,value,detail,color}. icon: activity, chart-no-axes-combined, cpu, gauge, list-checks, microchip, monitor, mouse-pointer-click, network, panels-top-left, presentation, route, settings, table-2, toggle-right, workflow, zap, none. Jangan isi background.
+items = teks atau {label,value,detail,color,icon}. icon = nama ikon Lucide yang nyambung dengan topik (mis. virus, wallet, zap, graduation-cap, heart-pulse, shield-check, truck, rocket) atau kosongkan agar aplikasi mencocokkan otomatis; "none" = tanpa ikon. Item boleh punya icon sendiri. Jangan isi background.
 
 KIND apple.iconFootage ("Apple · Ikon Animasi", 150 frame): props {icon, motion:"orbit", title, subtitle, primary, iconSize:150, audioEnabled:true}.
 NAMA PRESET TEKS (kind typography.mixed; props lines[{words[{t,f,w,s,c,k,kc}],gap,mt,indent}], align, fx, mode). Tiap preset punya ANIMASI sendiri, jadi isi fx/mode persis seperti ini:

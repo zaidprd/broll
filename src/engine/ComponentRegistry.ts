@@ -2,6 +2,7 @@
 // Phase 2 allow-list and component payload validation.
 
 import { z } from "zod";
+import { ICON_NAMES } from "../components/apple/iconCatalog";
 
 const position = z.tuple([z.number(), z.number()]);
 const layout = z.object({ position, width: z.number().positive().optional(), height: z.number().positive().optional() });
@@ -61,7 +62,7 @@ const gpuHeroProps = z.object({
   eyebrow: z.string().optional(), headline: z.string().optional(), question: z.string().optional(),
   primary: z.string().optional(), background: z.string().optional(), gpuLabel: z.string().optional(), integratedLabel: z.string().optional(),
 });
-const lucideIconName = z.enum(["activity", "chart-no-axes-combined", "cpu", "gauge", "list-checks", "microchip", "monitor", "mouse-pointer-click", "network", "panels-top-left", "presentation", "route", "settings", "table-2", "toggle-right", "workflow", "zap"]);
+const lucideIconName = z.enum(ICON_NAMES as [string, ...string[]]);
 const iconFootageProps = z.object({
   icon: lucideIconName.optional(), motion: z.enum(["reveal", "pulse", "orbit", "float", "rotate", "scan", "pop"]).optional(),
   title: z.string().optional(), subtitle: z.string().optional(), primary: z.string().optional(), background: z.string().optional(),

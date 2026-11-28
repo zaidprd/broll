@@ -1,24 +1,8 @@
 import React from "react";
 import {staticFile} from "remotion";
 
-export type LucideIconName =
-  | "activity"
-  | "chart-no-axes-combined"
-  | "cpu"
-  | "gauge"
-  | "list-checks"
-  | "microchip"
-  | "monitor"
-  | "mouse-pointer-click"
-  | "network"
-  | "panels-top-left"
-  | "presentation"
-  | "route"
-  | "settings"
-  | "table-2"
-  | "toggle-right"
-  | "workflow"
-  | "zap";
+// Nama ikon = nama file di public/icons/lucide (daftar lengkap: iconCatalog.ts).
+export type LucideIconName = string;
 
 export const LucideIcon: React.FC<{
   name: LucideIconName;

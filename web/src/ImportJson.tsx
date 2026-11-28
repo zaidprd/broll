@@ -47,7 +47,24 @@ export function validateProjectText(text: string): Result {
   }
 }
 
-export default function ImportJson({ onLoad }: { onLoad: (project: any) => void }) {
+// Susun pesan permintaan untuk AI dari pilihan: hanya topik = otomatis; ada pilihan = manual.
+export function buildRequest({ topic, style, scenes, format }: { topic: string; style: string; scenes: string; format: string }): string {
+  const t = topic.trim();
+  if (!t) return "";
+  const parts: string[] = [];
+  if (format !== "landscape") parts.push(format);
+  if (style === "teks") parts.push("teks Apple saja");
+  else if (style !== "otomatis") parts.push(style);
+  if (scenes !== "otomatis") parts.push(`${scenes} scene`);
+  return parts.length ? `Topik: ${t}, ${parts.join(", ")}` : t;
+}
+
+export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (project: any) => void; presetTitles?: string[] }) {
+  const [topic, setTopic] = useState("");
+  const [style, setStyle] = useState("otomatis");
+  const [scenes, setScenes] = useState("otomatis");
+  const [format, setFormat] = useState("landscape");
+  const request = buildRequest({ topic, style, scenes, format });
   const [text, setText] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -76,6 +93,28 @@ export default function ImportJson({ onLoad }: { onLoad: (project: any) => void 
         <li><b>Tempel jawaban AI</b> (JSON) di kotak berikut.</li>
         <li><b>Validasi &amp; muat</b>. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>
       </ol>
+      <div className="request-builder">
+        <strong>Buat pesan permintaan untuk AI</strong>
+        <div className="request-row">
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Ketik topik, mis. hemat listrik" />
+          <select value={style} onChange={(e) => setStyle(e.target.value)} title="Style">
+            <option value="otomatis">Style: otomatis (AI memilih)</option>
+            <option value="teks">Teks Apple saja</option>
+            {presetTitles.map((title) => <option key={title} value={title}>{title}</option>)}
+          </select>
+          <select value={scenes} onChange={(e) => setScenes(e.target.value)} title="Jumlah scene">
+            <option value="otomatis">Scene: otomatis</option>
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={String(n)}>{n} scene</option>)}
+          </select>
+          <select value={format} onChange={(e) => setFormat(e.target.value)} title="Format">
+            <option value="landscape">Landscape</option>
+            <option value="portrait">Portrait</option>
+            <option value="square">Square</option>
+          </select>
+        </div>
+        <div className="request-preview">{request || "Pesan akan muncul di sini setelah kamu mengetik topik."}</div>
+        <button className="render-button" disabled={!request} onClick={() => copy(request, "Pesan disalin — tempel ke chat AI")}>Salin pesan</button>
+      </div>
       <textarea className="import-text" value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} placeholder='Tempel JSON di sini, misalnya {"schemaVersion":"1.0", ...}' spellCheck={false} />
       <div className="import-actions">
         <button className="render-button" onClick={submit} disabled={!text.trim()}>Validasi &amp; muat ke editor</button>

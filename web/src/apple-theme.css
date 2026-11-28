@@ -192,3 +192,13 @@ body { color: var(--cream); -webkit-font-smoothing: antialiased; }
   .motion-app { grid-template-rows: auto auto; }
   .motion-app > .motion-nav, .motion-app > .motion-main, .motion-app > .motion-inspector { max-height: none; overflow-y: visible; }
 }
+
+/* Pembuat permintaan untuk AI */
+.request-builder { margin: 18px 0; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.request-builder strong { font-size: 14px; font-weight: 600; }
+.request-row { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(160px, 1fr) minmax(120px, .6fr) minmax(110px, .5fr); gap: 8px; }
+.request-row input, .request-row select { background: var(--panel-2); color: var(--cream); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; font-size: 14px; min-width: 0; }
+.request-row input:focus, .request-row select:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(41,151,255,.25); }
+.request-preview { padding: 12px 14px; border-radius: 10px; background: #000; color: #d2d2d7; font: 13px/1.5 "SF Mono", Consolas, monospace; word-break: break-word; }
+.request-builder .render-button { align-self: flex-start; }
+@media (max-width: 760px) { .request-row { grid-template-columns: 1fr; } }

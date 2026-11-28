@@ -81,7 +81,7 @@ MODE OTOMATIS (pesan hanya berisi topik): rancang sendiri satu video utuh, pengg
 - Landscape, total 20-30 detik (5-7 scene). Alur: Hook (typography.mixed) -> 3-5 scene isi -> Penutup (typography.mixed dengan kata kunci, atau Pernyataan Besar).
 - Pilih preset menurut isi: alur/proses = Aliran Data/Jaringan Proses; angka = Kartu Metrik; tren = Grafik Garis; sebelum-sesudah = Perbandingan; langkah = Ringkasan Langkah; daftar = Tabel Data; layar aplikasi = Jendela Aplikasi; penekanan = Pernyataan Besar. Variasikan, jangan satu preset berulang.
 - Teks Indonesia, singkat, akurat. JANGAN mengarang angka/fakta spesifik: pakai angka ilustrasi jelas contoh (mis. "XX%") bila data tidak diberikan.
-MODE MANUAL (pesan menyebut preset/jumlah scene): turuti persis. Satu preset tanpa jumlah scene = 1 scene saja.
+MODE MANUAL (pesan menyebut preset/jumlah scene): turuti persis. Satu preset tanpa jumlah scene = 1 scene saja. Beberapa preset disebut = satu scene per preset, sesuai urutan disebut. Jumlah scene disebut tanpa preset = pilih preset sendiri.
 
 KERANGKA
 {"schemaVersion":"1.0","id":"nama","title":"Judul","format":{"width":1280,"height":720,"fps":30,"background":"#000000"},"tokens":{},"assets":{},"scenes":[{"id":"scene-1","durationFrames":120,"layers":[{"id":"layer-1","zIndex":10,"clips":[{"id":"clip-1","kind":"typography.mixed","at":0,"durationFrames":120,"props":{}}]}]}]}
@@ -97,6 +97,14 @@ KIND apple.motion (preset visual Liquid Glass). props: variant, title, subtitle,
 Katalog (nama di aplikasi → variant, durasi, field yang dipakai):
 ${compact.join("\n")}
 items = teks atau {label,value,detail,color}. icon: activity, chart-no-axes-combined, cpu, gauge, list-checks, microchip, monitor, mouse-pointer-click, network, panels-top-left, presentation, route, settings, table-2, toggle-right, workflow, zap, none. Jangan isi background.
+
+KIND apple.iconFootage ("Apple · Ikon Animasi", 150 frame): props {icon, motion:"orbit", title, subtitle, primary, iconSize:150, audioEnabled:true}.
+NAMA PRESET TEKS (semuanya kind typography.mixed, gaya seperti contoh di atas):
+- "Text 01 — Italic Classic": baris 1 script kecil (s~98); baris 2 sans w500 besar (s~190) + satu kata sans w700 biru (s~104).
+- "Text 02 — Italic Mix": baris 1 script kecil + sans w700 kecil; baris 2 sans w700 besar (s~164) + sans kecil; baris 3 serif w700 biru (s~120, indent 96).
+- "Text 03 — Mixed Script": baris 1 kalimat sans w400 kecil (s~48) + satu kata script besar (s~176); baris 2 sans w700 besar abu (s~150) + sans kecil.
+- "Text 04 — Apple Kata Kunci": satu baris sans w500 (s~76), kata terakhir k:true biru.
+"Teks Apple saja" = pakai gaya Text 01-04 yang paling cocok dengan isinya.
 
 SFX (untuk n dan x): ${sfxNames}
 

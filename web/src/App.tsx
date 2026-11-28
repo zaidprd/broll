@@ -85,7 +85,6 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [audio, setAudio] = useState<AudioSettings>({ sfxEnabled: true, padEnabled: true, sfxVolume: 0.7, padVolume: 0.35 });
-  const [uploading, setUploading] = useState(false);
   const [accentWord, setAccentWord] = useState("");
   const [accentFont, setAccentFont] = useState<"Great Vibes" | "Instrument Serif italic">("Great Vibes");
   const [accentColor, setAccentColor] = useState<"Lime" | "Cream" | "Blue">("Lime");
@@ -171,34 +170,7 @@ export default function App() {
   }
   const projectAssets = Object.entries(project.assets).map(([id, asset]: [string, any]) => ({ id, ...asset })) as Array<{ id: string; type: "image" | "video"; src: string; label: string }>;
 
-  async function uploadAsset(file: File) {
-    setUploading(true); setError(null); setStatus(null);
-    try {
-      const form = new FormData(); form.append("file", file);
-      const res = await fetch(`${API}/motion-assets`, { method: "POST", body: form });
-      const data = await res.json();
-      if (!res.ok) throw new Error([data.error || "Render gagal", data.details].filter(Boolean).join("\n\n"));
-      const asset = data.asset;
-      updateProject((current) => ({ ...current, assets: { ...current.assets, [asset.id]: asset } }));
-      setStatus(`${asset.label || file.name} siap digunakan dalam template.`);
-    } catch (e: any) { setError(e.message); }
-    finally { setUploading(false); }
-  }
 
-  function applyTemplate(template: "footage" | "portrait" | "object") {
-    const asset = projectAssets.find((item) => item.type === "image" || item.type === "video");
-    if (!selectedScene) return;
-    if (!asset) { setError("Upload Footage / Image terlebih dahulu untuk menggunakan template editorial."); return; }
-    let selectedId = "";
-    updateProject((current) => {
-      const scene = current.scenes[sceneIndex]; const layer = scene.layers[0]; const n = layer.clips.length + 1;
-      const media: Clip = { id: `media-${template}-${n}`, kind: asset.type === "video" ? "media.video" : "media.image", at: 0, durationFrames: scene.durationFrames, props: { asset: asset.id, layout: { position: template === "portrait" ? [90, 82] : template === "object" ? [700, 90] : [0, 0], width: template === "portrait" ? 390 : template === "object" ? 500 : 1280, height: template === "portrait" ? 560 : template === "object" ? 540 : 720 }, fit: "cover", overlay: template === "footage" ? 0.48 : 0.16, radius: template === "portrait" ? 0 : 4 } };
-      const headline: Clip = { id: `headline-${template}-${n}`, kind: "typography.headline", at: 8, durationFrames: scene.durationFrames - 8, enter: { preset: "slideUp", durationFrames: 15 }, props: { text: template === "footage" ? "MAKE THE FRAME\nMATTER." : template === "portrait" ? "A QUIETER\nKIND OF BOLD." : "FORM FOLLOWS\nFEELING.", layout: { position: template === "portrait" ? [550, 190] : template === "object" ? [100, 190] : [92, 155] }, font: "display", fontSize: template === "portrait" ? 50 : 68, fontWeight: 800, color: "@colors.paper", maxWidth: template === "portrait" ? 580 : 720 } };
-      const accent: Clip = { id: `accent-${template}-${n}`, kind: "typography.headline", at: 22, durationFrames: scene.durationFrames - 22, enter: { preset: "slideUp", durationFrames: 15 }, props: { text: template === "footage" ? "beautifully" : template === "portrait" ? "unhurried" : "object", layout: { position: template === "portrait" ? [565, 340] : template === "object" ? [115, 380] : [108, 345] }, font: "script", fontStyle: "italic", fontSize: 72, color: template === "object" ? "@colors.paper" : "@colors.lime", editorialAccentFor: headline.id } };
-      layer.clips.push(media, headline, accent); selectedId = headline.id; return current;
-    });
-    setClipId(selectedId); setStatus("Editorial template added. Adjust its headline and accent in the inspector.");
-  }
 
   function applyAccent() {
     if (!selectedClip || selectedClip.kind !== "typography.headline") return;
@@ -342,7 +314,6 @@ export default function App() {
 
     <aside className="motion-inspector">
       {tab === "builder" && <>
-        {advancedVisuals && <section className="editorial-tools"><div className="tool-kicker">EDITORIAL TOOLS</div><label className="upload-control"><input type="file" accept="image/*,video/*" onChange={(e) => { const file = e.target.files?.[0]; if (file) uploadAsset(file); e.currentTarget.value = ""; }} disabled={uploading} /><span>{uploading ? "Uploading…" : "Upload Footage / Image"}</span></label>{projectAssets.length > 0 ? <div className="asset-strip">{projectAssets.slice(0, 2).map((asset) => <span key={asset.id}>{asset.type === "video" ? "VID" : "IMG"} · {asset.label}</span>)}</div> : <p className="asset-empty">Upload one local image or video to unlock templates.</p>}<div className="template-list"><button onClick={() => applyTemplate("footage")}><b>Footage + Script</b><small>Bold title + script word on footage</small></button><button onClick={() => applyTemplate("portrait")}><b>Portrait Sidecard</b><small>Vertical media with compact type</small></button><button onClick={() => applyTemplate("object")}><b>Object Editorial</b><small>Object image + editorial accent</small></button></div></section>}
         {advancedVisuals && <div className="inspector-head"><span>COMPONENTS</span><select defaultValue="" onChange={(e) => { if (e.target.value) addClip(e.target.value); e.currentTarget.value = ""; }}><option value="">+ Add component</option>{componentOptions.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></div>}
         {!selectedClip ? <div className="empty-inspector">Preset ini belum memiliki elemen yang dapat diedit.</div> : <div className="clip-editor"><div className="clip-editor-title"><span>{componentOptions.find(([id]) => id === selectedClip.kind)?.[1] || "EDIT ISI"}</span>{advancedVisuals && <button onClick={() => deleteClip(selectedClip.id)}>Delete</button>}</div>
           {advancedVisuals && <><label>ID<input value={selectedClip.id} onChange={(e) => updateSelectedClip({ id: safeId(e.target.value, selectedClip.id) })} /></label><div className="form-row"><label>Start (frame)<input type="number" value={selectedClip.at} onChange={(e) => updateSelectedClip({ at: Number(e.target.value) })} /></label><label>Duration<input type="number" value={selectedClip.durationFrames} onChange={(e) => updateSelectedClip({ durationFrames: Number(e.target.value) })} /></label></div></>}

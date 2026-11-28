@@ -1,7 +1,7 @@
 // Mixed Type — kata ditumpuk per baris dengan font, berat, ukuran, dan warna berbeda.
 // Animasi mengikuti preset "Apple" dari folder AXIS (Apple-Ion):
 //  • Masuk: kata muncul satu per satu (0,36 dtk/kata, mulai 0,2 dtk, ease-out-quart).
-//    Tiap kata naik dari 16 px, blur 6, opacity 0, warna abu #737378 → warna akhir.
+//    Tiap kata naik dari 16 px, blur 6, opacity 0, warna abu #6E6E73 → warna akhir.
 //  • Kata Kunci (k: true): berwarna biru lalu memudar ke warna dasar pada 1,3 → 2,5 dtk.
 
 import React from "react";
@@ -26,7 +26,7 @@ const START = 0.2;
 const PER_WORD = 0.36;
 const RISE = 16;
 const BLUR = 6;
-const GREY = "#737378";
+const GREY = "#6E6E73";
 const KEY_FROM = 1.3;
 const KEY_TO = 2.5;
 
@@ -88,7 +88,7 @@ export const MixedType: React.FC<MixedTypeProps> = ({ props, durationInFrames, a
     let color = mixColor(GREY, base, p);
     if (word.k) {
       const keyAmount = 1 - Math.min(1, Math.max(0, (time - KEY_FROM) / (KEY_TO - KEY_FROM)));
-      color = mixColor(base, word.kc ?? "#4DA8FF", forceBase ? 1 : keyAmount * p);
+      color = mixColor(base, word.kc ?? "#2997FF", forceBase ? 1 : keyAmount * p);
     }
     return {
       fontFamily: getFontFamily(FONT_KEY[word.f ?? "sans"]), fontWeight: isScript ? 400 : word.w ?? 500, fontSize: word.s, lineHeight: 1,

@@ -88,7 +88,7 @@ Ukuran: landscape 1280x720, portrait 1080x1920, square 1080x1080.
 KIND typography.mixed (teks gaya Apple, kata muncul satu per satu)
 props: {align:"left"|"center", padding:130, lines:[{gap,mt,indent,words:[{t,f,w,s,c,k,kc,x}]}], sfx:[{t:detik,n:nama,v:0-1}]}
 - t teks; f "sans"|"script"|"serif"; w berat 300-900; s ukuran px; c warna; k:true = kata kunci biru lalu memudar (kc warna); x = SFX saat kata muncul; mt boleh negatif (merapatkan baris).
-- Gaya bagus: 1 kata script kecil + 1 kata sans raksasa + 1 kata aksen biru #4DA8FF. Maks 8 kata per clip.
+- Gaya bagus: 1 kata script kecil + 1 kata sans raksasa + 1 kata aksen biru #2997FF. Maks 8 kata per clip.
 Contoh props: ${JSON.stringify(text04)}
 
 KIND apple.motion (preset visual Liquid Glass). props: variant, title, subtitle, primary, value, secondaryValue, labels[], items[], icon, audioEnabled:true
@@ -108,7 +108,7 @@ NAMA PRESET TEKS (kind typography.mixed; props lines[{words[{t,f,w,s,c,k,kc}],ga
 
 SFX (untuk n dan x): ${sfxNames}
 
-WARNA APPLE: teks #F5F5F7, abu #A1A1A6, biru #4DA8FF/#2997FF, hijau #30D158, oranye #FF9F0A, ungu #BF5AF2, teal #64D2FF. Latar teks #000000. Teks pendek, satu ide per clip.
+WARNA APPLE: teks #F5F5F7, abu #86868B, biru #2997FF, hijau #30D158, oranye #FF9F0A, ungu #BF5AF2, teal #64D2FF. Latar teks #000000. Teks pendek, satu ide per clip.
 
 CARA KERJA: tiap pesan saya adalah permintaan baru. Contoh: "Teks: Hemat listrik 30%
 Preset: Apple · Aliran Data". Balas langsung dengan JSON.

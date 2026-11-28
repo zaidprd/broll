@@ -658,7 +658,7 @@ const LineChart: React.FC<{ title: string; subtitle?: string; value: string | nu
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[65, 61]} payoff={callout} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="ANALISIS · TREN" />
-      <div style={{ position: "absolute", left: "50%", top: P ? "63%" : "62%", width: 980, height: 400, transform: P ? "translate(-50%,-50%) scale(.66)" : "translate(-50%,-50%)", ...glass, borderRadius: 38, opacity: shell, padding: "28px 42px", boxSizing: "border-box", overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "64%" : "62%", width: P ? 640 : 980, height: P ? 560 : 400, transform: P ? "translate(-50%,-50%) scale(1.05)" : "translate(-50%,-50%)", ...glass, borderRadius: 38, opacity: shell, padding: "28px 42px", boxSizing: "border-box", overflow: "hidden" }}>
         <GlassSheen progress={callout} opacity={0.18} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
@@ -667,7 +667,7 @@ const LineChart: React.FC<{ title: string; subtitle?: string; value: string | nu
             <span style={{ font: `700 13px ${fonts.mono}`, color: tint(primary), opacity: callout, padding: "6px 12px", borderRadius: 99, background: `${primary}16`, border: `1px solid ${primary}40` }}>PERTUMBUHAN +24,8%</span>
           </div>
         </div>
-        <svg viewBox="0 0 800 270" style={{ width: "100%", height: 270, overflow: "visible", marginTop: 5 }}>
+        <svg viewBox="0 0 800 270" preserveAspectRatio={P ? "none" : undefined} style={{ width: "100%", height: P ? 360 : 270, overflow: "visible", marginTop: P ? 24 : 5 }}>
           <defs>
             <linearGradient id="chart-area-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={primary} stopOpacity="0.34" />
@@ -685,8 +685,8 @@ const LineChart: React.FC<{ title: string; subtitle?: string; value: string | nu
             <line x1={trackerX} x2={trackerX} y1="20" y2="250" stroke={`${primary}55`} strokeWidth="1.5" strokeDasharray="4 4" />
           )}
           <path d={path} pathLength="1" fill="none" stroke={primary} strokeWidth="7" strokeLinecap="round" strokeDasharray="1" strokeDashoffset={1 - draw} style={{ filter: `drop-shadow(0 0 ${6 + callout * 10}px ${primary})` }} />
-          <circle cx="325" cy="150" r={5 + pause * 3} fill="#000000" stroke={primary} strokeWidth="4" opacity={pause} />
-          <circle cx="770" cy="38" r={6 + Math.sin(callout * Math.PI) * 5} fill="#fff" stroke={primary} strokeWidth="5" opacity={callout} style={{ filter: `drop-shadow(0 0 12px ${primary})` }} />
+          <ellipse cx="325" cy="150" rx={(5 + pause * 3) / (P ? .695 : 1)} ry={(5 + pause * 3) / (P ? 1.333 : 1)} fill="#000000" stroke={primary} strokeWidth="4" opacity={pause} />
+          <ellipse cx="770" cy="38" rx={(6 + Math.sin(callout * Math.PI) * 5) / (P ? .695 : 1)} ry={(6 + Math.sin(callout * Math.PI) * 5) / (P ? 1.333 : 1)} fill="#fff" stroke={primary} strokeWidth="5" opacity={callout} style={{ filter: `drop-shadow(0 0 12px ${primary})` }} />
           <g opacity={callout} transform={`translate(${(1 - callout) * 18} 0)`}>
             <rect x="616" y="-18" width="132" height="42" rx="13" fill="#111216" stroke={`${primary}88`} />
             <text x="682" y="8" textAnchor="middle" fill="#fff" fontFamily={fonts.mono} fontSize="12">PUNCAK EKSPOR</text>
@@ -717,9 +717,9 @@ const Comparison: React.FC<{ title: string; subtitle?: string; items: AppleMotio
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[58, 61]} payoff={payoff} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="PERBANDINGAN · DAMPAK" />
-      <div style={{ position: "absolute", left: "50%", top: P ? "63%" : "62%", width: 930, height: 365, transform: P ? "translate(-50%,-50%) scale(.7)" : "translate(-50%,-50%)", ...glass, borderRadius: 38, overflow: "hidden", opacity: shell }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "64%" : "62%", width: P ? 620 : 930, height: P ? 760 : 365, transform: P ? "translate(-50%,-50%) scale(1.06)" : "translate(-50%,-50%)", ...glass, borderRadius: 38, overflow: "hidden", opacity: shell }}>
         <GlassSheen progress={payoff} opacity={0.2} />
-        <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: `${50 - sweep * 12}% ${50 + sweep * 12}%` }}>
+        <div style={{ position: "absolute", inset: 0, display: "grid", ...(P ? { gridTemplateRows: `${50 - sweep * 12}% ${50 + sweep * 12}%` } : { gridTemplateColumns: `${50 - sweep * 12}% ${50 + sweep * 12}%` }) }}>
           <div style={{ padding: "54px 48px", filter: `saturate(${1 - sweep * .72})`, opacity: .72 + .28 * before }}>
             <Eyebrow progress={before}>SEBELUM</Eyebrow>
             <div style={{ font: `700 25px ${fonts.sans}`, marginTop: 22 }}>{left.label}</div>
@@ -743,7 +743,7 @@ const Comparison: React.FC<{ title: string; subtitle?: string; items: AppleMotio
             )}
           </div>
         </div>
-        <div style={{ position: "absolute", left: `${50 - sweep * 12}%`, top: 0, bottom: 0, width: 2.5, background: `linear-gradient(transparent,${primary},transparent)`, boxShadow: `0 0 ${12 + payoff * 18}px ${primary}`, transform: `translateX(${Math.sin(settle * Math.PI) * 5}px)` }} />
+        <div style={{ position: "absolute", left: P ? 0 : `${50 - sweep * 12}%`, right: P ? 0 : undefined, top: P ? `${50 - sweep * 12}%` : 0, bottom: P ? undefined : 0, width: P ? undefined : 2.5, height: P ? 2.5 : undefined, background: `linear-gradient(${P ? "90deg," : ""}transparent,${primary},transparent)`, boxShadow: `0 0 ${12 + payoff * 18}px ${primary}`, transform: `translateX(${Math.sin(settle * Math.PI) * 5}px)` }} />
       </div>
     </>
   );
@@ -813,14 +813,14 @@ const Table: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[63, 62]} payoff={validate} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="AUDIT · PERANGKAT" />
-      <div style={{ position: "absolute", left: "50%", top: P ? "63%" : "62%", width: 960, transform: P ? "translate(-50%,-50%) scale(.68)" : "translate(-50%,-50%)", ...glass, borderRadius: 34, overflow: "hidden", opacity: shell }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "64%" : "62%", width: P ? 620 : 960, transform: P ? "translate(-50%,-50%) scale(1.05)" : "translate(-50%,-50%)", ...glass, borderRadius: 34, overflow: "hidden", opacity: shell }}>
         <GlassSheen progress={validate} opacity={0.18} />
         <div style={{ height: 54, display: "flex", alignItems: "center", gap: 13, padding: "0 25px", borderBottom: "1px solid rgba(255,255,255,.09)" }}>
           <IconBox icon={icon} primary={primary} size={25} progress={grid} rotate={(1 - grid) * -25} />
           <span style={{ font: `700 11px ${fonts.mono}`, letterSpacing: ".14em", color: "rgba(255,255,255,.52)" }}>TABEL KONFIGURASI</span>
         </div>
         <div style={{ position: "relative", clipPath: `inset(0 ${100 - grid * 100}% 0 0)` }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr", padding: "16px 28px", font: `700 11px ${fonts.mono}`, letterSpacing: ".12em", color: "rgba(255,255,255,.38)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr", padding: P ? "20px 24px" : "16px 28px", font: `700 ${P ? 14 : 11}px ${fonts.mono}`, letterSpacing: ".12em", color: "rgba(255,255,255,.38)" }}>
             {(labels.length ? labels : ["NAMA", "NILAI", "STATUS"]).slice(0, 3).map((x) => <span key={x}>{x}</span>)}
           </div>
           {items.slice(0, 5).map((item, i) => {
@@ -828,8 +828,8 @@ const Table: React.FC<{ title: string; subtitle?: string; items: AppleMotionItem
             const checked = at(frame, duration, .67 + i * .035, .75 + i * .035);
             return (
               <div key={item.label} style={{
-                display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr", padding: "17px 28px", borderTop: "1px solid rgba(255,255,255,.075)",
-                font: `15px ${fonts.sans}`, opacity: row, transform: `translateX(${(1 - row) * 18}px)`,
+                display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr", padding: P ? "30px 24px" : "17px 28px", borderTop: "1px solid rgba(255,255,255,.075)",
+                font: `${P ? 20 : 15}px ${fonts.sans}`, opacity: row, transform: `translateX(${(1 - row) * 18}px)`,
                 background: checked > 0.5 ? `${primary}08` : "transparent",
               }}>
                 <b>{item.label}</b>
@@ -859,8 +859,8 @@ const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string
   const cursor = at(frame, duration, .5, .66, mechanicalEase);
   const select = at(frame, duration, .65, .76, tactileEase);
   const ripple = at(frame, duration, .66, .84);
-  const x = mix(720, 580, cursor);
-  const y = mix(330, 238, cursor);
+  const x = P ? mix(560, 430, cursor) : mix(720, 580, cursor);
+  const y = P ? mix(640, 520, cursor) : mix(330, 238, cursor);
 
   return (
     <>
@@ -870,7 +870,7 @@ const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string
         <KineticText kind="ion" delay={0.3} accent={primary} style={{ font: `600 54px/1.05 ${fonts.sans}`, letterSpacing: "-.03em", marginTop: 12 }}>{title}</KineticText>
         <SubText title={title} kind="ion" delay={0.3} style={{ font: `16px ${fonts.sans}`, color: "rgba(255,255,255,.5)", marginTop: 8 }}>{subtitle}</SubText>
       </div>
-      <div style={{ position: "absolute", left: "50%", top: P ? "66%" : "63%", width: 900, height: 430, transform: `translate(-50%,-50%) scale(${(.18 + expand * .82) * (P ? .74 : 1)}) rotateX(${(1 - expand) * 12}deg) rotateY(${(1 - expand) * -15}deg)`, transformOrigin: "50% 50%", ...glass, borderRadius: 32, overflow: "hidden", opacity: iconIn, perspective: 1000 }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "66%" : "63%", width: P ? 620 : 900, height: P ? 760 : 430, transform: `translate(-50%,-50%) scale(${(.18 + expand * .82) * (P ? 1.05 : 1)}) rotateX(${(1 - expand) * 12}deg) rotateY(${(1 - expand) * -15}deg)`, transformOrigin: "50% 50%", ...glass, borderRadius: 32, overflow: "hidden", opacity: iconIn, perspective: 1000 }}>
         <GlassSheen progress={select} opacity={0.22} />
         <IconBox icon={icon} primary={primary} size={130} progress={1 - ui} style={{ position: "absolute", inset: 0 }} />
         <div style={{ opacity: ui }}>
@@ -878,17 +878,17 @@ const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string
             {["#ff5f57", "#febc2e", "#28c840"].map((c) => <i key={c} style={{ width: 11, height: 11, borderRadius: "50%", background: c }} />)}
             <span style={{ margin: "auto", font: `12px ${fonts.mono}`, color: "rgba(255,255,255,.45)" }}>PENGATURAN GRAFIS</span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: ".65fr 1.35fr", height: 378 }}>
-            <aside style={{ borderRight: "1px solid rgba(255,255,255,.08)", padding: 28 }}>
+          <div style={{ display: "grid", gridTemplateColumns: P ? "1fr" : ".65fr 1.35fr", gridTemplateRows: P ? "auto 1fr" : undefined, height: P ? 708 : 378 }}>
+            <aside style={P ? { borderBottom: "1px solid rgba(255,255,255,.08)", padding: "22px 24px 14px", display: "flex", gap: 10, flexWrap: "wrap" } : { borderRight: "1px solid rgba(255,255,255,.08)", padding: 28 }}>
               {["Sistem", "Layar", "Grafis", "Tentang"].map((navItem, i) => (
                 <div key={navItem} style={{ padding: "12px 14px", borderRadius: 10, background: i === 2 ? `${primary}20` : "transparent", color: i === 2 ? "white" : "rgba(255,255,255,.42)", font: `14px ${fonts.sans}`, marginBottom: 5, border: i === 2 ? `1px solid ${primary}40` : "1px solid transparent" }}>
                   {navItem}
                 </div>
               ))}
             </aside>
-            <main style={{ padding: 34, position: "relative" }}>
+            <main style={{ padding: P ? "34px 30px" : 34, position: "relative", fontSize: P ? 22 : undefined }}>
               <Eyebrow>Aplikasi aktif</Eyebrow>
-              <div style={{ font: `700 25px ${fonts.sans}`, marginTop: 12 }}>Preferensi performa grafis</div>
+              <div style={{ font: `700 ${P ? 34 : 25}px/1.1 ${fonts.sans}`, marginTop: 12 }}>Preferensi performa grafis</div>
               {["Hemat daya · Grafis bawaan", "Performa tinggi · GPU dedicated"].map((label, i) => (
                 <div key={label} style={{ marginTop: 24, padding: "18px 20px", borderRadius: 16, border: `1px solid ${i === 1 && select > .3 ? primary : "rgba(255,255,255,.11)"}`, background: i === 1 ? `${primary}${select > .3 ? "24" : "08"}` : "rgba(255,255,255,.025)", boxShadow: i === 1 && select > .3 ? `0 0 28px ${primary}28` : "none", font: `15px ${fonts.sans}`, transform: `scale(${i === 1 ? 1 + Math.sin(select * Math.PI) * .018 : 1})` }}>
                   {label}
@@ -1004,20 +1004,22 @@ const ProcessNetwork: React.FC<{ title: string; subtitle?: string; items: AppleM
   const blueprint = at(frame, duration, .04, .18);
   const expand = at(frame, duration, .15, .36, tactileEase);
   const result = at(frame, duration, .76, .9);
-  const coords: [[number, number], [number, number], [number, number], [number, number], [number, number], [number, number]] = [[450, 205], [105, 75], [450, 55], [795, 75], [245, 350], [655, 350]];
+  const NW = P ? 640 : 900, NH = P ? 780 : 410;
+  const coords: [[number, number], [number, number], [number, number], [number, number], [number, number], [number, number]] = P ? [[320, 390], [105, 90], [320, 55], [535, 90], [170, 690], [470, 690]] : [[450, 205], [105, 75], [450, 55], [795, 75], [245, 350], [655, 350]];
+  const [cx0, cy0] = coords[0];
   const routeIcons: LucideIconName[] = [icon ?? "network", "workflow", "cpu", "microchip", "route", "monitor"];
 
   return (
     <>
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[50, 59]} payoff={result} />
       <DataTitle title={title} subtitle={subtitle} primary={primary} frame={frame} duration={duration} tag="ORKESTRASI · JARINGAN" />
-      <div style={{ position: "absolute", left: "50%", top: P ? "64%" : "63%", width: 900, height: 410, transform: P ? "translate(-50%,-50%) scale(.74)" : "translate(-50%,-50%)" }}>
-        <Img src={staticFile("vectors/hud-reticle.svg")} style={{ position: "absolute", left: 450, top: 205, width: 320, height: 320, opacity: blueprint * .45, transform: `translate(-50%,-50%) rotate(${frame * .25}deg)`, pointerEvents: "none" }} />
-        <svg viewBox="0 0 900 410" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "64%" : "63%", width: NW, height: NH, transform: P ? "translate(-50%,-50%) scale(1.08)" : "translate(-50%,-50%)" }}>
+        <Img src={staticFile("vectors/hud-reticle.svg")} style={{ position: "absolute", left: cx0, top: cy0, width: 320, height: 320, opacity: blueprint * .45, transform: `translate(-50%,-50%) rotate(${frame * .25}deg)`, pointerEvents: "none" }} />
+        <svg viewBox={`0 0 ${NW} ${NH}`} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {coords.slice(1).map(([x, y], i) => {
             const line = at(frame, duration, .28 + i * .035, .48 + i * .035);
             const packet = at(frame, duration, .48 + i * .045, .68 + i * .045, mechanicalEase);
-            const sx = 450, sy = 205;
+            const sx = cx0, sy = cy0;
             const px = sx + (x - sx) * packet, py = sy + (y - sy) * packet;
             return (
               <g key={i}>
@@ -1072,7 +1074,7 @@ const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMot
         </div>
         <SubText title={title} kind="sweep" delay={0.3} style={{ font: `700 16px/1.45 ${fonts.displayItalic}`, color: "rgba(255,255,255,.52)", width: 390, textAlign: "right" }}>{subtitle}</SubText>
       </div>
-      <div style={{ position: "absolute", left: "50%", top: P ? "66%" : "59%", width: 1050, transform: P ? "translate(-50%,-50%) scale(.62)" : "translate(-50%,-50%)", display: "flex", alignItems: "center" }}>
+      <div style={{ position: "absolute", left: "50%", top: P ? "66%" : "59%", width: P ? 600 : 1050, transform: "translate(-50%,-50%)", display: "flex", alignItems: P ? "stretch" : "center", flexDirection: P ? "column" : "row" }}>
         {shown.map((item, i) => {
           const start = .18 + i * .18;
           const p = at(frame, duration, start, start + .12, tactileEase);
@@ -1080,7 +1082,7 @@ const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMot
           return (
             <React.Fragment key={item.label}>
               <div style={{
-                width: 264, minHeight: 228, padding: "29px 28px", boxSizing: "border-box", borderRadius: 30, ...glass, opacity: p,
+                width: P ? "100%" : 264, minHeight: P ? 178 : 228, padding: "29px 28px", boxSizing: "border-box", borderRadius: 30, ...glass, opacity: p,
                 transform: `translateY(${(1 - p) * 32}px) scale(${.94 + p * .06})`,
                 border: `1px solid ${complete > .5 ? primary : "rgba(255,255,255,.14)"}`,
                 boxShadow: `0 24px 60px rgba(0,0,0,.32),0 0 ${complete * 22}px ${primary}28`,
@@ -1096,9 +1098,9 @@ const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMot
                 <div style={{ marginTop: 22, font: `700 10px ${fonts.mono}`, letterSpacing: ".12em", color: primary, opacity: complete }}>✓ SELESAI</div>
               </div>
               {i < shown.length - 1 && (
-                <div style={{ width: 120, height: 2, background: "rgba(255,255,255,.1)", position: "relative" }}>
-                  <div style={{ height: 2.5, width: `${at(frame, duration, start + .17, start + .28) * 100}%`, background: primary, boxShadow: `0 0 12px ${primary}` }} />
-                  <div style={{ position: "absolute", right: -1, top: -4, width: 10, height: 10, borderTop: `2px solid ${primary}`, borderRight: `2px solid ${primary}`, transform: "rotate(45deg)", opacity: at(frame, duration, start + .24, start + .28) }} />
+                <div style={P ? { width: 2, height: 34, background: "rgba(255,255,255,.1)", position: "relative", alignSelf: "center" } : { width: 120, height: 2, background: "rgba(255,255,255,.1)", position: "relative" }}>
+                  <div style={P ? { width: 2.5, marginLeft: -.25, height: `${at(frame, duration, start + .17, start + .28) * 100}%`, background: primary, boxShadow: `0 0 12px ${primary}` } : { height: 2.5, width: `${at(frame, duration, start + .17, start + .28) * 100}%`, background: primary, boxShadow: `0 0 12px ${primary}` }} />
+                  <div style={P ? { position: "absolute", left: -4, bottom: -1, width: 10, height: 10, borderTop: `2px solid ${primary}`, borderRight: `2px solid ${primary}`, transform: "rotate(135deg)", opacity: at(frame, duration, start + .24, start + .28) } : { position: "absolute", right: -1, top: -4, width: 10, height: 10, borderTop: `2px solid ${primary}`, borderRight: `2px solid ${primary}`, transform: "rotate(45deg)", opacity: at(frame, duration, start + .24, start + .28) }} />
                 </div>
               )}
             </React.Fragment>

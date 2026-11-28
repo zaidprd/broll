@@ -71,7 +71,8 @@ Model AI apa saja (ChatGPT, Claude, Gemini, dll.) bisa membuatkan project, kamu 
 1. Di aplikasi klik **Mode lanjutan (Scene Builder)** di bawah daftar preset, lalu tab **Impor JSON dari AI**.
 2. Klik **Salin instruksi untuk Project**. Simpan sebagai instruksi tetap di **Project Claude**, **Project atau Custom GPT ChatGPT**, atau **Gem Gemini**.
 3. Mulai sekarang tiap video baru **cukup ketik topiknya saja** ke AI, misalnya: `hemat listrik`. AI menyusun sendiri seluruh scene dan presetnya (sekitar 5–7 scene, 20–30 detik). Mau mengatur sendiri? Tambahkan preset atau jumlah scene: `Topik: hemat listrik, Apple · Aliran Data, 1 scene`.
-4. Salin jawaban AI (JSON), tempel di kotak tab **Impor JSON dari AI**, klik **Validasi & muat ke editor**, lalu Render.
+4. Salin jawaban AI (JSON), tempel di kotak tab **Impor JSON dari AI**, lalu klik **Validasi JSON**.
+5. Muncul **Pilih style tiap scene**: ganti preset Apple tiap scene dengan dropdown kalau tidak cocok (atau biarkan seperti dari AI), lalu klik **Muat ke editor** dan Render.
 
 **ChatGPT membatasi instruksi Project 8000 karakter**, jadi pakai tombol **Salin versi ringkas** untuk ChatGPT (Claude dan Gemini bisa memakai versi lengkap). Tidak mau membuat Project? Pakai **Salin prompt sekali pakai** dan isi bagian *PERMINTAAN SAYA* di akhirnya.
 

@@ -4,6 +4,7 @@ import aiPromptShort from "../../docs/AI-PROMPT-RINGKAS.md?raw";
 import { parseMotionProject } from "../../src/engine/MotionSchema";
 import { validateMotionProject } from "../../src/engine/MotionValidator";
 import { dedupeIds } from "./dedupeIds";
+import { VARIANT_LABEL } from "./presetLabels";
 
 const cleanPrompt = (text: string) => text.replace(/<!--[\s\S]*?-->\n?/g, "").trim();
 
@@ -68,6 +69,7 @@ export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (pro
   const [text, setText] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [pending, setPending] = useState<any | null>(null);
 
   async function copy(value: string, label: string) {
     try { await navigator.clipboard.writeText(value); setCopied(label); setTimeout(() => setCopied(null), 2200); } catch { setCopied("Gagal menyalin — salin manual"); }
@@ -75,8 +77,26 @@ export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (pro
   function submit() {
     const next = validateProjectText(text);
     setResult(next);
-    if (next.ok) onLoad(next.project);
+    setPending(next.ok ? structuredClone(next.project) : null);
   }
+  const firstClip = (scene: any) => scene?.layers?.[0]?.clips?.[0];
+  function setVariant(index: number | "all", variant: string) {
+    setPending((current: any) => {
+      if (!current || !variant) return current;
+      const copy = structuredClone(current);
+      copy.scenes.forEach((scene: any, i: number) => {
+        const clip = firstClip(scene);
+        if (clip?.kind === "apple.motion" && (index === "all" || index === i)) clip.props.variant = variant;
+      });
+      return copy;
+    });
+  }
+  const sceneTitle = (clip: any): string => {
+    if (!clip) return "kosong";
+    if (typeof clip.props?.title === "string") return clip.props.title;
+    const words = clip.props?.lines?.flatMap((l: any) => l.words.map((w: any) => w.t)) ?? [];
+    return words.join(" ") || clip.kind;
+  };
   const errorMessage = result && !result.ok
     ? `JSON yang kamu buat gagal divalidasi. Perbaiki semua masalah berikut, lalu kirim ulang JSON LENGKAP (hanya JSON):\n${result.errors.map((e) => `- ${e}`).join("\n")}`
     : "";
@@ -91,7 +111,7 @@ export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (pro
           <div className="import-actions"><button className="render-button" onClick={() => copy(projectInstructions(aiPrompt), "Instruksi disalin — tempel di Project/GPT/Gem")}>Salin instruksi untuk Project (disarankan)</button><button className="render-folder" onClick={() => copy(aiPromptShort.trim(), `Versi ringkas disalin (${aiPromptShort.trim().length} karakter) — untuk ChatGPT`)}>Salin versi ringkas (ChatGPT, maks 8000 karakter)</button><button className="render-folder" onClick={() => copy(cleanPrompt(aiPrompt), "Prompt lengkap disalin")}>Salin prompt sekali pakai</button>{copied && <span className="import-copied">{copied}</span>}</div>
         </li>
         <li><b>Tempel jawaban AI</b> (JSON) di kotak berikut.</li>
-        <li><b>Validasi &amp; muat</b>. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>
+        <li><b>Validasi</b>, pilih style tiap scene bila mau, lalu <b>Muat ke editor</b>. Kalau ada error, salin pesannya ke AI supaya ia memperbaiki.</li>
       </ol>
       <div className="request-builder">
         <strong>Buat pesan permintaan untuk AI</strong>
@@ -115,11 +135,36 @@ export default function ImportJson({ onLoad, presetTitles = [] }: { onLoad: (pro
         <div className="request-preview">{request || "Pesan akan muncul di sini setelah kamu mengetik topik."}</div>
         <button className="render-button" disabled={!request} onClick={() => copy(request, "Pesan disalin — tempel ke chat AI")}>Salin pesan</button>
       </div>
-      <textarea className="import-text" value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} placeholder='Tempel JSON di sini, misalnya {"schemaVersion":"1.0", ...}' spellCheck={false} />
+      <textarea className="import-text" value={text} onChange={(e) => { setText(e.target.value); setResult(null); setPending(null); }} placeholder='Tempel JSON di sini, misalnya {"schemaVersion":"1.0", ...}' spellCheck={false} />
       <div className="import-actions">
-        <button className="render-button" onClick={submit} disabled={!text.trim()}>Validasi &amp; muat ke editor</button>
-        {result?.ok && <span className="import-ok">✓ Valid — project dimuat{result.warnings.length ? ` (${result.warnings.length} peringatan)` : ""}</span>}
+        <button className="render-button" onClick={submit} disabled={!text.trim()}>Validasi JSON</button>
+        {result?.ok && <span className="import-ok">✓ Valid{result.warnings.length ? ` (${result.warnings.length} catatan)` : ""} — pilih style di bawah, lalu klik Muat ke editor</span>}
       </div>
+      {pending && (
+        <div className="style-picker">
+          <strong>Pilih style tiap scene</strong>
+          <p>Scene preset Apple bisa diganti style-nya. Scene teks tetap seperti dari AI.</p>
+          <label className="style-all">Ganti semua scene preset Apple ke:
+            <select value="" onChange={(e) => setVariant("all", e.target.value)}>
+              <option value="">(biarkan seperti dari AI)</option>
+              {Object.entries(VARIANT_LABEL).map(([value, label]) => <option key={value} value={value}>Apple · {label}</option>)}
+            </select>
+          </label>
+          {pending.scenes.map((scene: any, i: number) => {
+            const clip = firstClip(scene);
+            return (
+              <div className="style-row" key={scene.id + i}>
+                <span className="style-num">{i + 1}</span>
+                <span className="style-title">{sceneTitle(clip)}</span>
+                {clip?.kind === "apple.motion"
+                  ? <select value={clip.props.variant} onChange={(e) => setVariant(i, e.target.value)}>{Object.entries(VARIANT_LABEL).map(([value, label]) => <option key={value} value={value}>Apple · {label}</option>)}</select>
+                  : <span className="style-fixed">{clip?.kind === "typography.mixed" ? "Teks Apple" : clip?.kind}</span>}
+              </div>
+            );
+          })}
+          <button className="render-button" onClick={() => onLoad(pending)}>Muat ke editor</button>
+        </div>
+      )}
       {result && !result.ok && (
         <div className="import-errors" role="alert">
           <strong>JSON belum valid ({result.errors.length} masalah)</strong>

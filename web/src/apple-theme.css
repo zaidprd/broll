@@ -202,3 +202,15 @@ body { color: var(--cream); -webkit-font-smoothing: antialiased; }
 .request-preview { padding: 12px 14px; border-radius: 10px; background: #000; color: #d2d2d7; font: 13px/1.5 "SF Mono", Consolas, monospace; word-break: break-word; }
 .request-builder .render-button { align-self: flex-start; }
 @media (max-width: 760px) { .request-row { grid-template-columns: 1fr; } }
+
+/* Pilih style tiap scene setelah JSON valid */
+.style-picker { margin-top: 14px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid rgba(41,151,255,.45); display: flex; flex-direction: column; gap: 10px; }
+.style-picker strong { font-size: 15px; font-weight: 600; }
+.style-picker p { margin: 0; color: var(--muted); font-size: 13px; }
+.style-all { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #d2d2d7; flex-wrap: wrap; }
+.style-row { display: grid; grid-template-columns: 28px 1fr minmax(180px, 240px); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--panel-2); }
+.style-num { width: 24px; height: 24px; border-radius: 50%; background: rgba(41,151,255,.2); color: #8cc8ff; font-size: 12px; display: grid; place-items: center; font-weight: 600; }
+.style-title { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.style-fixed { font-size: 13px; color: var(--muted); }
+.style-picker select { background: #000; color: var(--cream); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; min-width: 0; }
+.style-picker .render-button { align-self: flex-start; }

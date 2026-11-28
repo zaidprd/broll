@@ -168,25 +168,109 @@ const Eyebrow: React.FC<{ children: ReactNode; color?: string; progress?: number
   </div>
 );
 
-// Animasi teks Apple (resep dari template Apple-Ion): kata masuk satu per satu,
-// naik 16 px, blur 6, opacity 0 dan abu #737378 lalu menjadi warna teks (ease-out-quart).
+// Animasi teks kinetik Apple (resep template Apple-Ion), dipakai di SEMUA judul:
+//  • kata masuk satu per satu (0,16-0,36 dtk per kata), naik 0,22em, blur 6, dari abu ke warna teks (ease-out-quart)
+//  • seluruh blok teks mengecil pelan dari skala 1,2 ke 1,04 (zoom-settle)
+//  • kata terakhir berwarna aksen lalu memudar ke warna teks.
 const easeOutQuart = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 4);
-const MaskLine: React.FC<{ children: ReactNode; progress: number; style?: CSSProperties }> = ({ children, progress, style }) => {
-  const words = typeof children === "string" ? children.split(" ") : null;
+export type KineticKind = "words" | "mask" | "highlight" | "tracking" | "focus" | "gradient";
+const KineticText: React.FC<{ children: ReactNode; delay?: number; accent?: string; style?: CSSProperties; progress?: number; kind?: KineticKind }> = ({ children, delay = 0.25, accent, style, kind = "words" }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const time = frame / fps - delay;
+  const text = typeof children === "string" ? children : "";
+  const words = text.split(" ").filter(Boolean);
   const baseColor = typeof style?.color === "string" ? style.color : "#F5F5F7";
+  if (!words.length) return <div style={style}>{children}</div>;
+  const n = words.length;
+  const per = Math.min(0.36, Math.max(0.16, 1.5 / n));
+  const keyAmount = 1 - Math.min(1, Math.max(0, (time - 1.1) / 1.2));
+  const wrap: CSSProperties = { paddingBottom: ".12em", ...style };
+  const lastColor = (i: number) => (accent && i === n - 1 ? mixRgb(baseColor, accent, keyAmount) : baseColor);
+
+  if (kind === "mask") {
+    // Kata naik dari balik garis potong, berurutan 0,07 dtk.
+    return (
+      <div style={wrap}>
+        {words.map((word, i) => {
+          const p = easeOutQuart((time - i * 0.07) / 0.7);
+          return (
+            <span key={i} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top", paddingBottom: ".14em", marginBottom: "-.14em", whiteSpace: "pre" }}>
+              <span style={{ display: "inline-block", transform: `translateY(${(1 - p) * 110}%)`, color: lastColor(i) }}>{word}{i < n - 1 ? " " : ""}</span>
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
+  if (kind === "highlight") {
+    // Seluruh teks muncul abu-abu, lalu tiap kata menyala ke warna teks secara bertahap (gaya scroll-highlight apple.com).
+    const intro = easeOutQuart(time / 0.5);
+    return (
+      <div style={{ ...wrap, opacity: intro, transform: `translateY(${(1 - intro) * 0.18}em)` }}>
+        {words.map((word, i) => {
+          const lit = Math.min(1, Math.max(0, (time - 0.35 - i * 0.17) / 0.3));
+          const target = lastColor(i);
+          return <span key={i} style={{ display: "inline-block", whiteSpace: "pre", color: mixRgb("#6E6E73", target, easeOutQuart(lit)) }}>{word}{i < n - 1 ? " " : ""}</span>;
+        })}
+      </div>
+    );
+  }
+  if (kind === "tracking" || kind === "focus") {
+    const dur = kind === "tracking" ? 0.95 : 1.0;
+    const p = easeOutQuart(time / dur);
+    const em = typeof style?.letterSpacing === "string" && style.letterSpacing.endsWith("em") ? parseFloat(style.letterSpacing) : 0;
+    const spacing = kind === "tracking" ? `${(em + (1 - p) * 0.14).toFixed(4)}em` : style?.letterSpacing;
+    const blur = kind === "tracking" ? (1 - p) * 8 : (1 - p) * 16;
+    const zoom = kind === "tracking" ? 1 : 1 + (1 - p) * 0.06;
+    return (
+      <div style={{ ...wrap, letterSpacing: spacing, opacity: Math.min(1, p * 1.6), filter: p < 1 ? `blur(${blur.toFixed(2)}px)` : undefined, transform: `scale(${zoom})`, transformOrigin: "left center", color: accent ? mixRgb(baseColor, accent, keyAmount * 0.0) : baseColor }}>
+        {words.map((word, i) => <span key={i} style={{ color: lastColor(i), whiteSpace: "pre" }}>{word}{i < n - 1 ? " " : ""}</span>)}
+      </div>
+    );
+  }
+  if (kind === "gradient") {
+    // Kata muncul seperti "words", lalu isian teks bergeser warna (Biru, Ungu, Oranye ala Apple Intelligence).
+    const sweep = Math.max(0, time) * 0.35;
+    return (
+      <div style={wrap}>
+        {words.map((word, i) => {
+          const p = easeOutQuart((time - i * per) / (per * 1.3));
+          return (
+            <span key={i} style={{ display: "inline-block", whiteSpace: "pre", opacity: p, transform: `translateY(${(1 - p) * 0.22}em)`, filter: p < 1 ? `blur(${(1 - p) * 6}px)` : undefined, backgroundImage: "linear-gradient(100deg,#0A84FF 0%,#BF5AF2 33%,#FF9F0A 66%,#0A84FF 100%)", backgroundSize: "300% 100%", backgroundPosition: `${(sweep * 100 + i * 12) % 300}% 0`, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              {word}{i < n - 1 ? " " : ""}
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
+  const settle = 1 + 0.2 / Math.max(1, Math.max(0, time) / 0.43 + 1);
   return (
-    <div style={{ paddingBottom: ".1em", ...style }}>
-      {words ? words.map((word, i) => {
-        const p = easeOutQuart(progress * (words.length + 1) - i * 0.9);
+    <div style={{ ...wrap, transform: `scale(${settle})`, transformOrigin: "left top" }}>
+      {words.map((word, i) => {
+        const p = easeOutQuart((time - i * per) / (per * 1.3));
+        const target = lastColor(i);
         return (
-          <span key={i} style={{ display: "inline-block", opacity: p, transform: `translateY(${(1 - p) * 16}px)`, filter: p < 1 ? `blur(${(1 - p) * 6}px)` : undefined, color: p < 1 ? `color-mix(in srgb, ${baseColor} ${Math.round(p * 100)}%, #737378)` : baseColor, whiteSpace: "pre" }}>
-            {word}{i < words.length - 1 ? " " : ""}
+          <span key={i} style={{ display: "inline-block", whiteSpace: "pre", opacity: p, transform: `translateY(${(1 - p) * 0.22}em)`, filter: p < 1 ? `blur(${(1 - p) * 6}px)` : undefined, color: p < 1 ? mixRgb("#6E6E73", target, p) : target }}>
+            {word}{i < n - 1 ? " " : ""}
           </span>
         );
-      }) : <div style={{ opacity: progress, transform: `translateY(${(1 - progress) * 16}px)`, filter: `blur(${(1 - progress) * 6}px)` }}>{children}</div>}
+      })}
     </div>
   );
 };
+const hex3 = (c: string): [number, number, number] => {
+  const m = /^#?([0-9a-f]{6})/i.exec(c.trim());
+  const n = m ? parseInt(m[1], 16) : 0xf5f5f7;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const mixRgb = (from: string, to: string, t: number): string => {
+  const [a1, a2, a3] = hex3(from), [b1, b2, b3] = hex3(to);
+  const k = (x: number, y: number) => Math.round(x + (y - x) * t);
+  return `rgb(${k(a1, b1)},${k(a2, b2)},${k(a3, b3)})`;
+};
+const MaskLine = KineticText;
 
 const IconBox: React.FC<{ icon?: LucideIconName; primary: string; size?: number; progress?: number; rotate?: number; style?: CSSProperties }> = ({ icon, primary, size = 34, progress = 1, rotate = 0, style }) =>
   icon ? <div style={{ display: "grid", placeItems: "center", opacity: progress, transform: `scale(${.72 + progress * .28}) rotate(${rotate}deg)`, ...style }}><LucideIcon name={icon} size={size} color={primary} /></div> : null;
@@ -207,7 +291,7 @@ const DarkStage: React.FC<{ title: string; subtitle?: string; primary: string; f
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[72, 48]} payoff={activate} />
       <div style={{ position: "absolute", left: 76, top: 76, width: 575, zIndex: 2 }}>
         <Eyebrow progress={titleIn} color={`${primary}dd`}>SISTEM · AKTIVASI</Eyebrow>
-        <MaskLine progress={titleIn} style={{ marginTop: 18, font: `600 72px/.97 ${fonts.sans}`, letterSpacing: "-.035em" }}>{title}</MaskLine>
+        <MaskLine kind="words" delay={0.25} accent={primary} style={{ marginTop: 18, font: `600 72px/.97 ${fonts.sans}`, letterSpacing: "-.035em" }}>{title}</MaskLine>
         <div style={{ font: `21px/1.5 ${fonts.sans}`, color: "rgba(255,255,255,.58)", maxWidth: 510, marginTop: 24, opacity: sub, transform: `translateY(${(1 - sub) * 16}px)` }}>{subtitle}</div>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginTop: 30, padding: "10px 18px", borderRadius: 999, ...glass, background: "rgba(255,255,255,.1)", opacity: sub, transform: `translateY(${(1 - sub) * 10}px)` }}>
           <span style={{ width: 8, height: 8, borderRadius: "50%", background: activate > .4 ? primary : "rgba(255,255,255,.4)", boxShadow: activate > .4 ? `0 0 12px ${primary}` : "none" }} />
@@ -290,10 +374,10 @@ const LightStage: React.FC<{ title: string; subtitle?: string; primary: string; 
       <LightField light primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[68, 46]} payoff={lock} />
       <div style={{ position: "absolute", left: 82, top: 82, width: 575, zIndex: 2 }}>
         <Eyebrow color="#6e6e73" progress={label}>EDISI PRODUK · 02</Eyebrow>
-        <MaskLine progress={type} style={{ font: `600 78px/1 ${fonts.sans}`, color: transparent ? "#FFFFFF" : "#1d1d1f", marginTop: 24, letterSpacing: "-.035em" }}>
+        <MaskLine kind="mask" delay={0.25} style={{ font: `600 78px/1 ${fonts.sans}`, color: transparent ? "#FFFFFF" : "#1d1d1f", marginTop: 24, letterSpacing: "-.035em" }}>
           {title.split(" ").slice(0, -2).join(" ") || title}
         </MaskLine>
-        <MaskLine progress={italic} style={{ font: `700 78px/1 ${fonts.sans}`, color: primary, marginTop: 2, letterSpacing: "-.035em" }}>
+        <MaskLine kind="gradient" delay={0.7} style={{ font: `700 78px/1 ${fonts.sans}`, color: primary, marginTop: 2, letterSpacing: "-.035em" }}>
           {title.split(" ").slice(-2).join(" ")}
         </MaskLine>
         <div style={{ width: 56, height: 2.5, background: primary, marginTop: 28, transform: `scaleX(${sub})`, transformOrigin: "left" }} />
@@ -336,7 +420,7 @@ const InteractionTitle: React.FC<{ title: string; subtitle?: string; primary: st
   return (
     <div style={{ position: "absolute", left: 82, top: 70, width: 540 }}>
       <Eyebrow progress={a} color={`${primary}cc`}>INTERAKSI · {index}</Eyebrow>
-      <div style={{ font: `700 48px/1.02 ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 15, opacity: a, transform: `translateY(${(1 - a) * 20}px)` }}>{title}</div>
+      <KineticText kind="tracking" delay={0.3} accent={primary} style={{ font: `700 48px/1.02 ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 15 }}>{title}</KineticText>
       <div style={{ font: `17px/1.45 ${fonts.sans}`, color: "rgba(255,255,255,.52)", marginTop: 13, opacity: b, maxWidth: 480 }}>{subtitle}</div>
     </div>
   );
@@ -472,7 +556,7 @@ const DataTitle: React.FC<{ title: string; subtitle?: string; primary: string; f
     <div style={{ position: "absolute", left: 78, top: 60, right: 78, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
       <div>
         <Eyebrow progress={p} color={`${primary}c8`}>{tag}</Eyebrow>
-        <div style={{ font: `700 43px/1.05 ${fonts.sans}`, letterSpacing: "-.045em", marginTop: 11, opacity: p }}>{title}</div>
+        <KineticText kind="mask" delay={0.3} accent={primary} style={{ font: `700 43px/1.05 ${fonts.sans}`, letterSpacing: "-.045em", marginTop: 11 }}>{title}</KineticText>
       </div>
       <div style={{ font: `15px/1.5 ${fonts.sans}`, color: "rgba(255,255,255,.5)", width: 390, textAlign: "right", opacity: s }}>{subtitle}</div>
     </div>
@@ -754,7 +838,7 @@ const ScreenWindow: React.FC<{ title: string; subtitle?: string; primary: string
       <LightField primary={primary} frame={frame} duration={duration} transparent={transparent} focus={[52, 53]} payoff={select} />
       <div style={{ position: "absolute", left: 74, top: 50, zIndex: 3 }}>
         <Eyebrow progress={iconIn} color={`${primary}cc`}>TAMPILAN · PENGATURAN</Eyebrow>
-        <div style={{ font: `600 54px/1.05 ${fonts.sans}`, letterSpacing: "-.03em", marginTop: 12, opacity: ui }}>{title}</div>
+        <KineticText kind="words" delay={0.3} accent={primary} style={{ font: `600 54px/1.05 ${fonts.sans}`, letterSpacing: "-.03em", marginTop: 12 }}>{title}</KineticText>
         <div style={{ font: `16px ${fonts.sans}`, color: "rgba(255,255,255,.5)", marginTop: 8, opacity: ui }}>{subtitle}</div>
       </div>
       <div style={{ position: "absolute", left: "50%", top: "63%", width: 900, height: 430, transform: `translate(-50%,-50%) scale(${.18 + expand * .82}) rotateX(${(1 - expand) * 12}deg) rotateY(${(1 - expand) * -15}deg)`, transformOrigin: "50% 50%", ...glass, borderRadius: 32, overflow: "hidden", opacity: iconIn, perspective: 1000 }}>
@@ -821,7 +905,7 @@ const PresenterGraphic: React.FC<{ title: string; subtitle?: string; primary: st
         <GlassSheen progress={copy} opacity={0.22} />
         <Img src={staticFile("vectors/prism-emblem.svg")} style={{ position: "absolute", right: -30, bottom: -30, width: 170, height: 170, opacity: .14, pointerEvents: "none" }} />
         <Eyebrow progress={card}>INTI PEMBAHASAN</Eyebrow>
-        <div style={{ font: `400 54px/1.04 ${fonts.classic}`, marginTop: 19 }}>{title}</div>
+        <KineticText kind="focus" delay={0.3} accent={primary} style={{ font: `400 54px/1.04 ${fonts.classic}`, marginTop: 19 }}>{title}</KineticText>
         <div style={{ font: `700 21px/1.45 ${fonts.displayItalic}`, color: primary, marginTop: 18, opacity: copy }}>{subtitle}</div>
         <div style={{ height: 1, background: "rgba(255,255,255,.14)", margin: "30px 0 22px", transform: `scaleX(${copy})`, transformOrigin: "left" }} />
         <div style={{ font: `15px/1.55 ${fonts.sans}`, color: "rgba(255,255,255,.5)", opacity: copy }}>Informasi utama hadir berdampingan dengan presenter, tetap jelas tanpa kehilangan hubungan personal.</div>
@@ -951,7 +1035,7 @@ const SummarySteps: React.FC<{ title: string; subtitle?: string; items: AppleMot
       <div style={{ position: "absolute", left: 78, top: 65, right: 78, display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
         <div>
           <Eyebrow progress={at(frame, duration, .02, .16)} color={`${primary}c8`}>RINGKASAN · TIGA LANGKAH</Eyebrow>
-          <div style={{ font: `700 49px ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 12 }}>{title}</div>
+          <KineticText kind="highlight" delay={0.3} accent={primary} style={{ font: `700 49px ${fonts.sans}`, letterSpacing: "-.05em", marginTop: 12 }}>{title}</KineticText>
         </div>
         <div style={{ font: `700 16px/1.45 ${fonts.displayItalic}`, color: "rgba(255,255,255,.52)", width: 390, textAlign: "right", opacity: at(frame, duration, .1, .24) }}>{subtitle}</div>
       </div>
